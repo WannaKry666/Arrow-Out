@@ -1,0 +1,52 @@
+{
+  "name": "Tổng lực",
+  "width": 10, "height": 12,
+  "timeLimit": 110, "hints": 1, "hearts": 3,
+  "arrows": [
+    { "id": "a1", "x": 0, "y": 9, "path": "UU", "color": "pink" },
+    { "id": "a2", "x": 3, "y": 11, "path": "LL", "color": "orange" },
+    { "id": "a3", "x": 3, "y": 9, "path": "URU", "color": "red" },
+    { "id": "a4", "x": 6, "y": 11, "path": "RRR", "color": "yellow" },
+    { "id": "a5", "x": 2, "y": 9, "path": "UL", "color": "blue" },
+    { "id": "a6", "x": 5, "y": 10, "path": "DR", "color": "green" },
+    { "id": "a7", "x": 6, "y": 10, "path": "RR", "color": "teal" },
+    { "id": "a8", "x": 9, "y": 7, "path": "UUU", "color": "purple" },
+    { "id": "a9", "x": 1, "y": 5, "path": "UUUU", "color": "green" },
+    { "id": "a10", "x": 8, "y": 9, "path": "DD", "color": "orange" },
+    { "id": "a11", "x": 2, "y": 7, "path": "U", "color": "pink" },
+    { "id": "a12", "x": 3, "y": 8, "path": "DD", "color": "yellow" },
+    { "id": "a13", "x": 5, "y": 8, "path": "RR", "color": "blue" },
+    { "id": "a14", "x": 4, "y": 7, "path": "D", "color": "purple" },
+    { "id": "a15", "x": 6, "y": 7, "path": "DDL", "color": "red" },
+    { "id": "a16", "x": 5, "y": 6, "path": "U", "color": "teal" },
+    { "id": "a17", "x": 7, "y": 6, "path": "RR", "color": "yellow" },
+    { "id": "a18", "x": 0, "y": 4, "path": "U", "color": "pink" },
+    { "id": "a19", "x": 3, "y": 5, "path": "L", "color": "orange" },
+    { "id": "a20", "x": 8, "y": 5, "path": "RD", "color": "teal" },
+    { "id": "a21", "x": 5, "y": 4, "path": "LLLL", "color": "blue" },
+    { "id": "a22", "x": 6, "y": 4, "path": "RR", "color": "purple" },
+    { "id": "a23", "x": 1, "y": 3, "path": "RRD", "color": "red" },
+    { "id": "a24", "x": 4, "y": 3, "path": "RDD", "color": "green" },
+    { "id": "a25", "x": 9, "y": 3, "path": "LL", "color": "pink" },
+    { "id": "a26", "x": 8, "y": 2, "path": "LL", "color": "red" },
+    { "id": "a27", "x": 9, "y": 2, "path": "DDL", "color": "purple" },
+    { "id": "a28", "x": 3, "y": 1, "path": "LLL", "color": "teal" },
+    { "id": "a29", "x": 3, "y": 0, "path": "LLL", "color": "yellow" },
+    { "id": "a30", "x": 7, "y": 0, "path": "LLL", "color": "blue" }
+  ],
+  "links": [
+    { "a": "a12", "b": "a13" },
+    { "a": "a11", "b": "a19" },
+    { "a": "a17", "b": "a22" }
+  ],
+  "corners": [
+    { "x": 4, "y": 1, "open": "UR" },
+    { "x": 6, "y": 3, "open": "DR" },
+    { "x": 5, "y": 11, "open": "DL" },
+    { "x": 7, "y": 1, "open": "UL" }
+  ],
+  "pipes": [
+    { "x": 2, "y": 2, "path": "LLU" },
+    { "x": 0, "y": 8, "path": "DD" }
+  ]
+}

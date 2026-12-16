@@ -1,0 +1,18 @@
+{
+  "name": "Khởi động",
+  "width": 6, "height": 6,
+  "timeLimit": 60, "hints": 3, "hearts": 3,
+  "tip": "Nhấn mũi tên có đường ra trống",
+  "guide": true,
+  "arrows": [
+    { "id": "a1", "x": 1, "y": 1, "path": "UU", "color": "blue" },
+    { "id": "a2", "x": 0, "y": 4, "path": "RR", "color": "red" },
+    { "id": "a3", "x": 3, "y": 3, "path": "RR", "color": "green" },
+    { "id": "a4", "x": 3, "y": 0, "path": "UU", "color": "orange" },
+    { "id": "a5", "x": 4, "y": 1, "path": "RD", "color": "purple" },
+    { "id": "a6", "x": 2, "y": 1, "path": "DL", "color": "yellow" }
+  ],
+  "links": [],
+  "corners": [],
+  "pipes": []
+}

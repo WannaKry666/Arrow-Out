@@ -1,0 +1,42 @@
+{
+  "name": "Có đôi",
+  "width": 9, "height": 10,
+  "timeLimit": 100, "hints": 2, "hearts": 3,
+  "tip": "Hai mũi tên buộc dây chỉ đi\nkhi cả hai đều trống đường",
+  "arrows": [
+    { "id": "a1", "x": 0, "y": 7, "path": "UU", "color": "purple" },
+    { "id": "a2", "x": 3, "y": 9, "path": "RR", "color": "yellow" },
+    { "id": "a3", "x": 7, "y": 9, "path": "RD", "color": "orange" },
+    { "id": "a4", "x": 1, "y": 7, "path": "U", "color": "green" },
+    { "id": "a5", "x": 2, "y": 7, "path": "RU", "color": "red" },
+    { "id": "a6", "x": 6, "y": 7, "path": "LL", "color": "blue" },
+    { "id": "a7", "x": 8, "y": 7, "path": "LDD", "color": "pink" },
+    { "id": "a8", "x": 4, "y": 6, "path": "DD", "color": "teal" },
+    { "id": "a9", "x": 6, "y": 3, "path": "UUU", "color": "orange" },
+    { "id": "a10", "x": 8, "y": 6, "path": "DD", "color": "red" },
+    { "id": "a11", "x": 0, "y": 5, "path": "DD", "color": "green" },
+    { "id": "a12", "x": 3, "y": 5, "path": "LL", "color": "yellow" },
+    { "id": "a13", "x": 1, "y": 3, "path": "U", "color": "pink" },
+    { "id": "a14", "x": 2, "y": 4, "path": "DD", "color": "purple" },
+    { "id": "a15", "x": 4, "y": 3, "path": "L", "color": "blue" },
+    { "id": "a16", "x": 3, "y": 2, "path": "DLL", "color": "teal" },
+    { "id": "a17", "x": 7, "y": 2, "path": "LLD", "color": "green" },
+    { "id": "a18", "x": 0, "y": 1, "path": "D", "color": "orange" },
+    { "id": "a19", "x": 4, "y": 1, "path": "D", "color": "red" },
+    { "id": "a20", "x": 6, "y": 1, "path": "D", "color": "blue" },
+    { "id": "a21", "x": 1, "y": 0, "path": "RR", "color": "yellow" },
+    { "id": "a22", "x": 7, "y": 0, "path": "R", "color": "teal" }
+  ],
+  "links": [
+    { "a": "a16", "b": "a13" },
+    { "a": "a12", "b": "a4" },
+    { "a": "a11", "b": "a1" }
+  ],
+  "corners": [
+    { "x": 4, "y": 2, "open": "UL" },
+    { "x": 6, "y": 8, "open": "DL" }
+  ],
+  "pipes": [
+    { "x": 8, "y": 1, "path": "UU" }
+  ]
+}

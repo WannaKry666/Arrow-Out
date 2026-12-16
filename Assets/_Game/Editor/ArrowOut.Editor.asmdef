@@ -1,0 +1,7 @@
+{
+    "name": "ArrowOut.Editor",
+    "rootNamespace": "ArrowOut.Editor",
+    "references": ["ArrowOut.Core", "ArrowOut.Data"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

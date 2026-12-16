@@ -1,0 +1,6 @@
+{
+    "name": "ArrowOut.Game",
+    "rootNamespace": "ArrowOut.Game",
+    "references": ["ArrowOut.Core", "ArrowOut.Data", "Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}

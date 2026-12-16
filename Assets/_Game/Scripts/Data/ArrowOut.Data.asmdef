@@ -1,0 +1,6 @@
+{
+    "name": "ArrowOut.Data",
+    "rootNamespace": "ArrowOut.Data",
+    "references": ["ArrowOut.Core"],
+    "autoReferenced": true
+}

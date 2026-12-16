@@ -1,0 +1,10 @@
+{
+    "name": "ArrowOut.Tests.EditMode",
+    "rootNamespace": "ArrowOut.Tests",
+    "references": ["ArrowOut.Core", "ArrowOut.Data", "ArrowOut.Game", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

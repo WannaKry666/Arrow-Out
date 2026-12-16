@@ -1,0 +1,33 @@
+{
+  "name": "Đường ống",
+  "width": 8, "height": 9,
+  "timeLimit": 90, "hints": 2, "hearts": 3,
+  "tip": "Chui vào miệng này của ống, ra ở miệng kia",
+  "arrows": [
+    { "id": "a1", "x": 1, "y": 8, "path": "L", "color": "pink" },
+    { "id": "a2", "x": 7, "y": 8, "path": "LDLLL", "color": "teal" },
+    { "id": "a3", "x": 2, "y": 7, "path": "L", "color": "yellow" },
+    { "id": "a4", "x": 6, "y": 5, "path": "RUU", "color": "orange" },
+    { "id": "a5", "x": 3, "y": 6, "path": "L", "color": "red" },
+    { "id": "a6", "x": 4, "y": 6, "path": "DD", "color": "purple" },
+    { "id": "a7", "x": 5, "y": 6, "path": "R", "color": "green" },
+    { "id": "a8", "x": 3, "y": 5, "path": "DD", "color": "blue" },
+    { "id": "a9", "x": 5, "y": 3, "path": "UU", "color": "yellow" },
+    { "id": "a10", "x": 1, "y": 3, "path": "UL", "color": "purple" },
+    { "id": "a11", "x": 7, "y": 3, "path": "DDL", "color": "green" },
+    { "id": "a12", "x": 0, "y": 2, "path": "D", "color": "blue" },
+    { "id": "a13", "x": 3, "y": 1, "path": "LL", "color": "teal" },
+    { "id": "a14", "x": 4, "y": 1, "path": "D", "color": "red" },
+    { "id": "a15", "x": 0, "y": 0, "path": "RR", "color": "orange" },
+    { "id": "a16", "x": 5, "y": 0, "path": "RR", "color": "pink" }
+  ],
+  "links": [],
+  "corners": [
+    { "x": 5, "y": 8, "open": "DR" },
+    { "x": 5, "y": 1, "open": "DR" }
+  ],
+  "pipes": [
+    { "x": 0, "y": 5, "path": "UR" },
+    { "x": 4, "y": 3, "path": "DRR" }
+  ]
+}
