@@ -17,14 +17,11 @@ namespace ArrowOut.Game
         // Phần màn hình dành cho bảng; phía trên là đồng hồ và tim, phía dưới là nút gợi ý.
         const float BoardBottom = 0.13f, BoardTop = 0.84f, BoardTopWithTip = 0.79f;
         const float SideMargin = 0.5f; // ô
-        const float IntroSeconds = 0.35f;
-        const float LosePause = 0.6f;
         const int GuidedTaps = 2;        // số mũi tên đầu được bàn tay chỉ
-        const int TickSeconds = 5;       // tích tắc khi còn ít giây
-        const float ComboSeconds = 1.2f; // gỡ liên tiếp trong khoảng này thì âm cao dần
-        const int MaxCombo = 10;
 
         [SerializeField] Camera cam;
+        [SerializeField] Hud hud;
+        [SerializeField] LevelMenu menu;
 
         List<LevelFile> levels;
         int levelIndex;
@@ -39,8 +36,8 @@ namespace ArrowOut.Game
 
         /// <summary>Null khi đang ở màn hình chọn màn.</summary>
         internal GameSession Session { get; private set; }
-        internal Hud Hud { get; private set; }
-        internal LevelMenu Menu { get; private set; }
+        internal Hud Hud => hud;
+        internal LevelMenu Menu => menu;
         internal Camera Camera => cam;
         internal BoardView BoardView => boardView;
         internal GuideHand Guide => guide;
@@ -50,12 +47,8 @@ namespace ArrowOut.Game
         {
             if (Application.isMobilePlatform) Screen.orientation = ScreenOrientation.Portrait;
             cam.backgroundColor = Palette.Background;
-            Hud = new GameObject("Hud").AddComponent<Hud>();
-            Hud.transform.SetParent(transform, false);
-            Hud.Init(cam);
             Hud.PauseButton.onClick.AddListener(Pause);
             Hud.HintButton.onClick.AddListener(ShowHint);
-            Menu = LevelMenu.Create(Hud.transform);
             levels = LoadPlayableLevels();
         }
 
@@ -116,7 +109,7 @@ namespace ArrowOut.Game
 
             IEnumerator Play()
             {
-                yield return boardView.PopIn(IntroSeconds);
+                yield return boardView.PopIn(GameConfig.Current.introSeconds);
                 Session.Begin();
                 MoveGuide();
                 while (Session.State != GameState.Won && Session.State != GameState.Lost) yield return null;
@@ -130,7 +123,7 @@ namespace ArrowOut.Game
                 }
                 else
                 {
-                    yield return new WaitForSeconds(LosePause);
+                    yield return new WaitForSeconds(GameConfig.Current.losePause);
                     ShowLoss();
                 }
             }
@@ -164,7 +157,7 @@ namespace ArrowOut.Game
             int before = Mathf.CeilToInt(Session.TimeLeft);
             Session.Tick(Time.deltaTime);
             int now = Mathf.CeilToInt(Session.TimeLeft);
-            if (now < before && now > 0 && now <= TickSeconds) Sfx.Play(Sfx.Tick);
+            if (now < before && now > 0 && now <= GameConfig.Current.tickSeconds) Sfx.Play(Sfx.Tick);
 
             Pointer pointer = Pointer.current;
             if (pointer != null && pointer.press.wasPressedThisFrame && !EventSystem.current.IsPointerOverGameObject())
@@ -204,7 +197,8 @@ namespace ArrowOut.Game
             {
                 case TapResult.Escaped:
                     boardView.Escape(arrow.Group);
-                    combo = Time.time - lastEscape < ComboSeconds ? Mathf.Min(combo + 1, MaxCombo) : 0;
+                    GameConfig config = GameConfig.Current;
+                    combo = Time.time - lastEscape < config.comboSeconds ? Mathf.Min(combo + 1, config.maxCombo) : 0;
                     lastEscape = Time.time;
                     Sfx.Play(Sfx.Escape, Mathf.Pow(2, combo / 12f)); // mỗi lần cao thêm nửa cung
                     guidedLeft--;

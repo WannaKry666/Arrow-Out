@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ArrowOut.Game
@@ -57,13 +58,14 @@ namespace ArrowOut.Game
             float height = cam.orthographicSize * 2, width = height * cam.aspect;
             Vector3 center = cam.transform.position;
             center.z = 0;
+            List<GameConfig.ArrowColor> colors = GameConfig.Current.arrowColors;
             var pieces = new Transform[Count];
             var speed = new Vector3[Count];
             var spin = new float[Count];
             for (int i = 0; i < Count; i++)
             {
                 Transform piece = Shapes.NewSprite("Piece", transform, Shapes.Rounded,
-                    Palette.ArrowColors[i % Palette.ArrowColors.Count], Layers.Confetti).transform;
+                    colors[i % colors.Count].color, Layers.Confetti).transform;
                 piece.localScale = new Vector3(0.016f, 0.01f) * height;
                 piece.position = center + new Vector3(Random.Range(-0.5f, 0.5f) * width,
                     Random.Range(0.5f, 0.9f) * height);

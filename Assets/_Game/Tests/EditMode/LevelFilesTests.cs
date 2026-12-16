@@ -19,7 +19,7 @@ namespace ArrowOut.Tests
             Assert.That(file.ReadError, Is.Null);
             Assert.That(LevelValidator.Validate(file.Data).Errors, Is.Empty);
             foreach (ArrowData arrow in file.Data.arrows)
-                Assert.That(Palette.HasArrowColor(arrow.color), $"{arrow.id}: không có màu \"{arrow.color}\"");
+                Assert.That(GameConfig.Current.HasArrowColor(arrow.color), $"{arrow.id}: không có màu \"{arrow.color}\"");
 
             file.Data.hints = int.MaxValue;
             GameSession s = Make.Playing(file.Data);

@@ -417,6 +417,9 @@ namespace ArrowOut.Tests
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode =
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            // Chuột thật nhúc nhích giữa chừng sẽ giành mất Pointer.current, nên tạm tắt.
+            List<Pointer> real = InputSystem.devices.OfType<Pointer>().Where(p => p.enabled).ToList();
+            foreach (Pointer p in real) InputSystem.DisableDevice(p);
             Mouse mouse = InputSystem.AddDevice<Mouse>();
             try
             {
@@ -433,6 +436,7 @@ namespace ArrowOut.Tests
             finally
             {
                 InputSystem.RemoveDevice(mouse);
+                foreach (Pointer p in real) InputSystem.EnableDevice(p);
                 InputSystem.settings.backgroundBehavior = background;
                 InputSystem.settings.editorInputBehaviorInPlayMode = editor;
             }

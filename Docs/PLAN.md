@@ -45,17 +45,17 @@ Mỗi màn dạy đúng một thứ mới, màn 5 gộp tất cả. Số liệu 
 
 | Màn | Lưới | Mũi tên | Yếu tố mới | Chuỗi chặn dài nhất | Giờ | Hint |
 |---|---|---|---|---|---|---|
-| 1 | 6×6 | 6 | Luật cơ bản, có bàn tay chỉ dẫn | 2 | 60s | 3 |
-| 2 | 7×8 | 11 | Corners | 4 | 75s | 3 |
-| 3 | 8×9 | 16 | Pipes | 5 | 90s | 2 |
-| 4 | 9×10 | 22 | Linked Arrows (3 cặp) | 7 | 100s | 2 |
-| 5 | 10×12 | 30 | Gộp tất cả | 10 | 110s | 1 |
+| 1 | 6×6 | 6 | Luật cơ bản, có bàn tay chỉ dẫn | 3 | 60s | 3 |
+| 2 | 7×8 | 9 | Corners | 5 | 75s | 3 |
+| 3 | 8×10 | 12 | Pipes | 6 | 90s | 2 |
+| 4 | 9×11 | 16 | Linked Arrows (3 cặp) | 8 | 100s | 2 |
+| 5 | 10×13 | 20 | Gộp tất cả | 11 | 110s | 1 |
 
-Số mũi tên đi được ngay lúc đầu, từ màn 1 tới 5: 4/6, 4/11, 5/16, 5/22, 5/30.
+Số mũi tên đi được ngay lúc đầu, từ màn 1 tới 5: 3/6, 4/9, 4/12, 5/16, 5/20. Mũi tên nào cũng có khúc gấp, không có mũi tên thẳng.
 
 "Chuỗi chặn" là số mũi tên phải gỡ lần lượt để mở được cái cuối. Độ khó tăng nhờ chuỗi dài hơn, ít mũi tên đi được ngay lúc đầu hơn và ít giây cho mỗi mũi tên hơn.
 
-**Cách soạn màn:** xếp ngược từ bảng trống, mỗi lần thêm một mũi tên sao cho nó thoát được với những mũi tên đã đặt. Thứ tự gỡ là thứ tự đặt đảo lại, nên màn chắc chắn giải được. Sau đó bộ kiểm tra màn xác nhận lại và đo độ khó.
+**Cách soạn màn:** script liên tục bỏ bớt và thêm mũi tên ngẫu nhiên, chỉ giữ bố cục gỡ được hết, rồi chọn bản gần mục tiêu nhất (độ khó, độ kín bảng, hình dạng đa dạng, góc và ống đều được dùng). Sau đó bộ kiểm tra màn xác nhận lại và đo độ khó.
 
 ## 4. Dữ liệu màn chơi
 
@@ -100,9 +100,12 @@ Unity 6000.3.16f1, URP, 2D, màn hình dọc, cùng phiên bản với Nut Away.
 |---|---|
 | `Core/` (C# thuần, không phụ thuộc cảnh Unity) | `Board`: ô nào bị chiếm. `PathTracer`: đường thoát qua góc và ống. `LevelValidator`, `HintPicker`. |
 | `Data/` | `LevelData` (khớp JSON), `LevelRepository` (nạp thư mục), lưu tiến độ. |
-| `Game/` | `GameController` (vòng đời ván, nhấn chọn), `BoardView` và `ArrowView` (bảng, mũi tên trườn), `ObstacleView` (góc, ống), `LinkView` (dây nối), `Strip` (vẽ đường dày), `Hud` (đồng hồ, tim, thắng, thua), `Palette` (tên màu dùng trong file màn), `Shapes` (hình vẽ bằng code), `LevelMenu` (chọn màn), `Feedback` (âm thanh, rung, cài đặt), `Effects` (bàn tay, giấy màu), `Ui`, `UiParts`. |
+| `Game/` | `GameController` (vòng đời ván, nhấn chọn), `BoardView` và `ArrowView` (bảng, mũi tên trườn), `ObstacleView` (góc, ống), `LinkView` (dây nối), `Strip` (vẽ đường dày), `Hud` (đồng hồ, tim, thắng, thua), `Palette` (màu bảng chơi), `Shapes` (hình của bảng, vẽ bằng code), `LevelMenu` (chọn màn), `Feedback` (âm thanh, rung, cài đặt), `Effects` (bàn tay, giấy màu), `LevelButton`, `SettingsRow`, `SafeArea`, `PressFeedback` (gắn trên prefab), `GameConfig` (số liệu chung). |
+| `Prefabs/UI/` | Bố cục, chữ và màu của menu, HUD, bảng thông báo; đặt sẵn trong cảnh `Game` nên chỉnh được khi chưa bấm Play. Tim và nút màn trong prefab chỉ là mẫu, khi chạy được thay bằng dữ liệu thật. |
+| `Resources/GameConfig.asset` | ScriptableObject: tốc độ mũi tên, mốc cảnh báo giờ, nhịp combo, màu mũi tên. |
 | `Tests/` | Test luật chơi và test quét **mọi** file màn. |
 
+- JSON giữ dữ liệu từng màn, `GameConfig` giữ số liệu chung cho mọi màn; không lưu cùng một dữ liệu ở cả hai nơi.
 - Vật cố định không di chuyển nên đường thoát của mỗi mũi tên chỉ tính một lần khi nạp màn.
 - Khi một mũi tên bắt đầu thoát, ô của nó được giải phóng ngay. Người chơi nhấn nhanh không phải chờ hoạt ảnh.
 - Xem xét dùng lại từ Nut Away: hiệu ứng UI, âm thanh, rung, vùng an toàn, font Baloo 2.

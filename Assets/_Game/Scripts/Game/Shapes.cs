@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace ArrowOut.Game
 {
-    /// <summary>Mọi hình trong game đều vẽ bằng code, không dùng file ảnh.</summary>
+    /// <summary>Hình của bảng chơi, vẽ bằng code. Giao diện dùng file ảnh trong Art/UI.</summary>
     static class Shapes
     {
         const int Size = 128;
 
-        static Sprite circle, rounded, heart, triangle, hand, handOutline;
+        static Sprite circle, rounded, triangle, hand, handOutline;
         static Material flatMaterial;
 
         public static Sprite Circle => circle ? circle : circle = Draw(p => 1 - p.magnitude, 0);
@@ -20,16 +20,6 @@ namespace ArrowOut.Game
             var q = new Vector2(Mathf.Max(Mathf.Abs(p.x) - (1 - r), 0), Mathf.Max(Mathf.Abs(p.y) - (1 - r), 0));
             return r - q.magnitude;
         }, Size / 4 + 2);
-
-        public static Sprite Heart => heart ? heart : heart = Draw(p =>
-        {
-            // Hình vuông xoay 45 độ, hai cạnh trên gắn hai nửa hình tròn.
-            const float half = 0.55f, diagonal = 0.7071f;
-            float x = Mathf.Abs(p.x), y = p.y + 0.05f;
-            float square = half - Mathf.Max(Mathf.Abs(x + y), Mathf.Abs(x - y)) * diagonal;
-            float lobe = half - new Vector2(x - half * diagonal, y - half * diagonal).magnitude;
-            return Mathf.Max(square, lobe);
-        }, 0);
 
         /// <summary>Tam giác có mũi chỉ sang phải.</summary>
         public static Sprite Triangle => triangle ? triangle : triangle = Draw(p =>

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71fd514555940684ea1b85039fa3812a, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: ArrowOut.Game::ArrowOut.Game.GameConfig
+  escapeSpeed: 16
+  bumpSpeed: 12
+  bumpReach: 0.3
+  arrowColors:
+  - name: blue
+    color: {r: 0.18431373, g: 0.43529412, b: 0.92941177, a: 1}
+  - name: red
+    color: {r: 0.8980392, g: 0.28235295, b: 0.3019608, a: 1}
+  - name: green
+    color: {r: 0.18431373, g: 0.6392157, b: 0.41960785, a: 1}
+  - name: orange
+    color: {r: 0.9411765, g: 0.5411765, b: 0.14117648, a: 1}
+  - name: purple
+    color: {r: 0.54509807, g: 0.36078432, b: 0.9647059, a: 1}
+  - name: yellow
+    color: {r: 0.8784314, g: 0.6901961, b: 0.0627451, a: 1}
+  - name: pink
+    color: {r: 0.9098039, g: 0.34509805, b: 0.6117647, a: 1}
+  - name: teal
+    color: {r: 0.09019608, g: 0.63529414, b: 0.72156864, a: 1}
+  warningSeconds: 10
+  tickSeconds: 5
+  comboSeconds: 1.2
+  maxCombo: 10
+  introSeconds: 0.35
+  losePause: 0.6

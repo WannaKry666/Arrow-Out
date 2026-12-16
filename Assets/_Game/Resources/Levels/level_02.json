@@ -4,23 +4,21 @@
   "timeLimit": 75, "hints": 3, "hearts": 3,
   "tip": "Góc làm mũi tên rẽ sang cạnh mở còn lại",
   "arrows": [
-    { "id": "a1", "x": 2, "y": 7, "path": "LL", "color": "green" },
-    { "id": "a2", "x": 5, "y": 7, "path": "LL", "color": "purple" },
-    { "id": "a3", "x": 1, "y": 5, "path": "UL", "color": "teal" },
-    { "id": "a4", "x": 4, "y": 6, "path": "LD", "color": "red" },
-    { "id": "a5", "x": 5, "y": 4, "path": "UU", "color": "orange" },
-    { "id": "a6", "x": 6, "y": 1, "path": "UUUUU", "color": "yellow" },
-    { "id": "a7", "x": 4, "y": 3, "path": "LLUL", "color": "blue" },
-    { "id": "a8", "x": 0, "y": 3, "path": "DDD", "color": "pink" },
-    { "id": "a9", "x": 1, "y": 3, "path": "DRRR", "color": "green" },
-    { "id": "a10", "x": 3, "y": 1, "path": "DLL", "color": "orange" },
-    { "id": "a11", "x": 6, "y": 0, "path": "LUL", "color": "teal" }
+    { "id": "a1", "x": 2, "y": 7, "path": "DLULD", "color": "green" },
+    { "id": "a2", "x": 5, "y": 7, "path": "LDLU", "color": "pink" },
+    { "id": "a3", "x": 6, "y": 7, "path": "DLDL", "color": "yellow" },
+    { "id": "a4", "x": 0, "y": 5, "path": "DDRDL", "color": "orange" },
+    { "id": "a5", "x": 2, "y": 5, "path": "LDRRU", "color": "purple" },
+    { "id": "a6", "x": 6, "y": 5, "path": "DLDRDD", "color": "blue" },
+    { "id": "a7", "x": 2, "y": 2, "path": "DDLUL", "color": "teal" },
+    { "id": "a8", "x": 4, "y": 2, "path": "LURU", "color": "red" },
+    { "id": "a9", "x": 3, "y": 1, "path": "RDRUU", "color": "yellow" }
   ],
   "links": [],
   "corners": [
-    { "x": 0, "y": 4, "open": "UR" },
-    { "x": 5, "y": 2, "open": "DL" },
-    { "x": 3, "y": 4, "open": "UR" }
+    { "x": 0, "y": 0, "open": "UR" },
+    { "x": 3, "y": 0, "open": "UL" },
+    { "x": 6, "y": 0, "open": "UR" }
   ],
   "pipes": []
 }

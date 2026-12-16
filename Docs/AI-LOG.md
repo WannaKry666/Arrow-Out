@@ -122,3 +122,31 @@ Mỗi lần dùng AI thêm một mục, mới nhất ở cuối. Phần "Ngườ
 - **AI đã làm:** sửa `Assets/_Game/Tests/PlayMode/GameSceneTests.cs`: chiếu RenderTexture mà test đang chơi lên cửa sổ Game, vì camera phụ ở mục "Camera phụ trong test PlayMode" chỉ tô nền. Không sửa code game.
 - **AI đã kiểm tra:** 14 test PlayMode đạt cả 14; ảnh chụp cửa sổ Game trong lúc test thấy được cảnh chơi, đúng tỉ lệ dọc.
 - **Người kiểm tra / sửa:** _(chưa điền)_
+
+## 11. Chuyển menu và HUD sang prefab, thêm GameConfig (16/12/2026)
+
+- **Công cụ:** Claude Code, model Claude Opus 5.5; Unity CLI
+- **Yêu cầu đã đưa:** hỏi vì sao không thấy menu và màn chơi trong Editor; chọn chuyển menu và HUD sang prefab; hỏi về việc dùng JSON kết hợp ScriptableObject; "duyệt cả plan, làm GameConfig bản nhỏ"
+- **Nói rõ lại các bước trước:** dựng menu, HUD và bảng chơi bằng code là do AI tự chọn, đề bài không yêu cầu, và lúc đó AI chưa hỏi.
+- **AI đã làm** (trong `Assets/_Game/`):
+  - `Prefabs/UI/`: `Hud`, `LevelMenu`, `LevelButton`, `SettingsRow`, `Heart`; đặt `Hud` và `LevelMenu` vào cảnh `Game`
+  - `Art/UI/`: `rounded.png`, `heart.png`, xuất từ đúng công thức hình cũ, không dùng AI tạo ảnh
+  - `Resources/GameConfig.asset` và `GameConfig.cs`, giữ nguyên các số cũ
+  - Sửa `Hud`, `LevelMenu`, `GameController`, `ArrowView`, `Effects`, `Palette`, `Shapes`; tách `UiParts.cs`; bỏ `Ui.cs`
+  - Sửa test nhấn chuột: chuột thật nhúc nhích trong lúc test làm test trượt, nay tạm tắt chuột thật khi test.
+- **AI tự đề xuất, không có trong yêu cầu:** đặt sẵn tim và nút mẫu trong prefab; chọn những số nào đưa vào `GameConfig`.
+- **AI đã kiểm tra:** 69/69 test đạt; ảnh menu và màn 2-5 trước và sau giống nhau từng điểm ảnh; thêm tạm `level_06.json` thì 70/70 test đạt, không file `.cs` nào đổi, sau đó đã gỡ.
+- **Chưa kiểm tra:** bản build mới (bản trong `Builds/` vẫn là bản cũ), chạy trên điện thoại.
+- **Người kiểm tra / sửa:** _(chưa điền)_
+
+## 12. Mũi tên thon hơn và uốn lượn hơn (16-17/12/2026)
+
+- **Công cụ:** Claude Code, model Claude Opus 5.5; script Python do AI viết để soạn màn (không nằm trong dự án); Unity CLI
+- **Yêu cầu đã đưa:** "hiện tại mũi tên đang quá to, điều chỉnh kích thước cho thon gọn lại tăng chiều dài", sau đó yêu cầu mũi tên có nhiều hình dạng uốn lượn hơn
+- **AI đã làm:**
+  - `Scripts/Game/ArrowView.cs`: thân 0,34 còn 0,2 ô, đầu nhỏ lại, đuôi kéo dài thêm, viền gợi ý mảnh theo
+  - `level_01.json` tới `level_05.json`: bố cục mới do script tìm ngẫu nhiên, không phải người xếp tay. Giữ nguyên tên màn, giờ, tim và số gợi ý.
+- **AI tự đề xuất, không có trong yêu cầu:** màn 3, 4, 5 cao thêm một hàng; số mũi tên ít đi vì mỗi mũi tên dài hơn; chuỗi chặn mỗi màn dài thêm 1.
+- **AI đã kiểm tra:** 69/69 test đạt, trong đó có test thắng lần lượt 5 màn; xem ảnh chụp cả 5 màn.
+- **Chưa kiểm tra:** người chơi thật có đủ giờ không; bản build mới.
+- **Người kiểm tra / sửa:** _(chưa điền)_

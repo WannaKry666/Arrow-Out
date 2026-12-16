@@ -5,12 +5,12 @@
   "tip": "Nhấn mũi tên có đường ra trống",
   "guide": true,
   "arrows": [
-    { "id": "a1", "x": 1, "y": 1, "path": "UU", "color": "blue" },
-    { "id": "a2", "x": 0, "y": 4, "path": "RR", "color": "red" },
-    { "id": "a3", "x": 3, "y": 3, "path": "RR", "color": "green" },
-    { "id": "a4", "x": 3, "y": 0, "path": "UU", "color": "orange" },
-    { "id": "a5", "x": 4, "y": 1, "path": "RD", "color": "purple" },
-    { "id": "a6", "x": 2, "y": 1, "path": "DL", "color": "yellow" }
+    { "id": "a1", "x": 0, "y": 5, "path": "DRURR", "color": "blue" },
+    { "id": "a2", "x": 2, "y": 4, "path": "DDLUL", "color": "purple" },
+    { "id": "a3", "x": 5, "y": 4, "path": "DDLLDL", "color": "pink" },
+    { "id": "a4", "x": 4, "y": 3, "path": "LURU", "color": "green" },
+    { "id": "a5", "x": 0, "y": 2, "path": "DRDR", "color": "yellow" },
+    { "id": "a6", "x": 3, "y": 0, "path": "RURD", "color": "orange" }
   ],
   "links": [],
   "corners": [],
