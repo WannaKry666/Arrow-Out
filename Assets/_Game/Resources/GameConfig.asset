@@ -32,8 +32,30 @@ MonoBehaviour:
     color: {r: 0.9098039, g: 0.34509805, b: 0.6117647, a: 1}
   - name: teal
     color: {r: 0.09019608, g: 0.63529414, b: 0.72156864, a: 1}
+  minCellsAcross: 14
+  maxCellsAcross: 20
+  boardWidthShare: 0.8
+  strokeScreenShare: 0.011
   warningSeconds: 10
   tickSeconds: 5
+  freezeSeconds: 10
+  startHints: 3
+  startFreezes: 3
+  startGold: 0
+  defaultLevelGold: 20
+  shopOffers:
+  - booster: 0
+    amount: 1
+    price: 25
+  - booster: 0
+    amount: 5
+    price: 100
+  - booster: 1
+    amount: 1
+    price: 25
+  - booster: 1
+    amount: 5
+    price: 100
   comboSeconds: 1.2
   maxCombo: 10
   introSeconds: 0.35

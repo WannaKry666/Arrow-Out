@@ -8,18 +8,20 @@ namespace ArrowOut.Core
 
     public enum TapResult
     {
-        Ignored,  // ô trống, vật cố định, hoặc ván không ở trạng thái đang chơi
-        Blocked,  // nhấn sai, mất 1 tim
+        Ignored,  // empty cell, or the round is not in the playing state
+        Blocked,  // wrong tap, costs 1 heart
         Escaped
     }
 
-    /// <summary>Một lượt chơi: đồng hồ, tim, gợi ý, thắng thua. Không biết gì về hình ảnh.</summary>
+    /// <summary>One play session: timer, hearts, hints, time freeze, win and loss. Knows nothing about visuals.
+    /// Hints and freezes come from the player's own <see cref="BoosterStock"/>, not from the level.</summary>
     public sealed class GameSession
     {
-        ArrowGroup hinted;
+        Arrow hinted;
 
-        public GameSession(LevelData level)
+        public GameSession(LevelData level, BoosterStock boosters)
         {
+            Boosters = boosters ?? throw new ArgumentNullException(nameof(boosters));
             LevelReport report = LevelValidator.Validate(level);
             if (!report.IsValid)
                 throw new ArgumentException("Màn chơi có lỗi:\n" + string.Join("\n", report.Errors), nameof(level));
@@ -27,7 +29,6 @@ namespace ArrowOut.Core
             Board = report.Board;
             TimeLeft = level.timeLimit;
             HeartsLeft = level.hearts;
-            HintsLeft = level.hints;
         }
 
         public Board Board { get; }
@@ -35,9 +36,14 @@ namespace ArrowOut.Core
         public LoseReason LoseReason { get; private set; }
         public float TimeLeft { get; private set; }
         public int HeartsLeft { get; private set; }
-        public int HintsLeft { get; private set; }
+        public BoosterStock Boosters { get; }
+        public int HintsLeft => Boosters.Hints;
+        public int FreezesLeft => Boosters.Freezes;
+        /// <summary>Seconds the timer stays frozen; 0 means it is running.</summary>
+        public float FrozenFor { get; private set; }
+        public bool IsFrozen => FrozenFor > 0;
 
-        /// <summary>Gọi khi bảng đã hiện xong; đồng hồ chạy từ đây.</summary>
+        /// <summary>Call once the board has finished appearing; the timer starts from here.</summary>
         public void Begin()
         {
             if (State == GameState.Ready) State = GameState.Playing;
@@ -56,11 +62,14 @@ namespace ArrowOut.Core
         public void Tick(float seconds)
         {
             if (State != GameState.Playing) return;
+            float frozen = Math.Min(FrozenFor, seconds);
+            FrozenFor -= frozen;
+            seconds -= frozen;
             TimeLeft = Math.Max(0, TimeLeft - seconds);
             if (TimeLeft <= 0) Lose(LoseReason.OutOfTime);
         }
 
-        /// <param name="arrow">Mũi tên bị nhấn, null nếu ô không có mũi tên.</param>
+        /// <param name="arrow">The tapped arrow, null if the cell has no arrow.</param>
         public TapResult Tap(Cell cell, out Arrow arrow)
         {
             arrow = null;
@@ -68,28 +77,35 @@ namespace ArrowOut.Core
             arrow = Board.ArrowAt(cell);
             if (arrow == null) return TapResult.Ignored;
 
-            if (!Board.CanEscape(arrow.Group))
+            if (!Board.CanEscape(arrow))
             {
                 HeartsLeft--;
                 if (HeartsLeft == 0) Lose(LoseReason.OutOfHearts);
                 return TapResult.Blocked;
             }
 
-            // Ô được giải phóng ngay, không chờ hoạt ảnh chạy xong.
-            Board.Remove(arrow.Group);
+            // Cells are freed immediately, without waiting for the animation to finish.
+            Board.Remove(arrow);
             if (Board.Remaining.Count == 0) State = GameState.Won;
             return TapResult.Escaped;
         }
 
-        /// <summary>Trả về nhóm nên gỡ, hoặc null nếu hết lượt. Hỏi lại khi gợi ý cũ chưa dùng thì không tốn thêm lượt.</summary>
-        public ArrowGroup UseHint()
+        /// <summary>Returns the arrow to remove, or null if out of hints. Asking again while the previous hint is unused costs nothing.</summary>
+        public Arrow UseHint()
         {
             if (State != GameState.Playing) return null;
-            if (hinted != null && Board.ArrowAt(hinted.Arrows[0].Head) == hinted.Arrows[0]) return hinted;
-            if (HintsLeft == 0) return null;
-            HintsLeft--;
+            if (hinted != null && Board.ArrowAt(hinted.Head) == hinted) return hinted;
+            if (!Boosters.TrySpend(Booster.Hint)) return null;
             hinted = HintPicker.Pick(Board);
             return hinted;
+        }
+
+        /// <summary>Freezes the timer. Returns false without using a charge if none are left or the timer is already frozen.</summary>
+        public bool UseFreeze(float seconds)
+        {
+            if (State != GameState.Playing || IsFrozen || !Boosters.TrySpend(Booster.Freeze)) return false;
+            FrozenFor = seconds;
+            return true;
         }
 
         void Lose(LoseReason reason)

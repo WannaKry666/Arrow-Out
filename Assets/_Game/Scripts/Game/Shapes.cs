@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ArrowOut.Game
 {
-    /// <summary>Hình của bảng chơi, vẽ bằng code. Giao diện dùng file ảnh trong Art/UI.</summary>
+    /// <summary>Board visuals drawn in code. The UI uses image files in Art/UI.</summary>
     static class Shapes
     {
         const int Size = 128;
@@ -13,7 +13,7 @@ namespace ArrowOut.Game
 
         public static Sprite Circle => circle ? circle : circle = Draw(p => 1 - p.magnitude, 0);
 
-        /// <summary>Ô vuông bo góc, co giãn 9 mảnh.</summary>
+        /// <summary>Rounded square, 9-slice scalable.</summary>
         public static Sprite Rounded => rounded ? rounded : rounded = Draw(p =>
         {
             const float r = 0.5f;
@@ -21,14 +21,14 @@ namespace ArrowOut.Game
             return r - q.magnitude;
         }, Size / 4 + 2);
 
-        /// <summary>Tam giác có mũi chỉ sang phải.</summary>
+        /// <summary>Triangle pointing right.</summary>
         public static Sprite Triangle => triangle ? triangle : triangle = Draw(p =>
             Mathf.Min(p.x + 1, (1 - p.x) * 0.447f - Mathf.Abs(p.y) * 0.894f), 0);
 
-        /// <summary>Khoảng cách từ tâm hình bàn tay lên đầu ngón trỏ, khi hình rộng 1 đơn vị.</summary>
+        /// <summary>Distance from the hand shape center to the index fingertip, for a shape 1 unit wide.</summary>
         public const float HandTip = 0.42f;
 
-        /// <summary>Bàn tay chỉ lên trên.</summary>
+        /// <summary>Hand pointing up.</summary>
         public static Sprite Hand => hand ? hand : hand = Draw(HandShape, 0);
 
         public static Sprite HandOutline => handOutline ? handOutline : handOutline = Draw(p => HandShape(p) + 0.07f, 0);
@@ -61,7 +61,7 @@ namespace ArrowOut.Game
             return r;
         }
 
-        /// <param name="inside">Dương ở trong hình, âm ở ngoài; tọa độ từ -1 tới 1.</param>
+        /// <param name="inside">Positive inside the shape, negative outside; coordinates from -1 to 1.</param>
         static Sprite Draw(Func<Vector2, float> inside, int border)
         {
             var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };

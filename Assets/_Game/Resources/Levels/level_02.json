@@ -1,24 +1,13 @@
 {
   "name": "Khúc cua",
-  "width": 7, "height": 8,
-  "timeLimit": 75, "hints": 3, "hearts": 3,
-  "tip": "Góc làm mũi tên rẽ sang cạnh mở còn lại",
+  "width": 6, "height": 6,
+  "timeLimit": 55, "hearts": 3, "gold": 15,
   "arrows": [
-    { "id": "a1", "x": 2, "y": 7, "path": "DLULD", "color": "green" },
-    { "id": "a2", "x": 5, "y": 7, "path": "LDLU", "color": "pink" },
-    { "id": "a3", "x": 6, "y": 7, "path": "DLDL", "color": "yellow" },
-    { "id": "a4", "x": 0, "y": 5, "path": "DDRDL", "color": "orange" },
-    { "id": "a5", "x": 2, "y": 5, "path": "LDRRU", "color": "purple" },
-    { "id": "a6", "x": 6, "y": 5, "path": "DLDRDD", "color": "blue" },
-    { "id": "a7", "x": 2, "y": 2, "path": "DDLUL", "color": "teal" },
-    { "id": "a8", "x": 4, "y": 2, "path": "LURU", "color": "red" },
-    { "id": "a9", "x": 3, "y": 1, "path": "RDRUU", "color": "yellow" }
-  ],
-  "links": [],
-  "corners": [
-    { "x": 0, "y": 0, "open": "UR" },
-    { "x": 3, "y": 0, "open": "UL" },
-    { "x": 6, "y": 0, "open": "UR" }
-  ],
-  "pipes": []
+    { "id": "a1", "x": 0, "y": 4, "path": "URRRRDRU", "color": "blue" },
+    { "id": "a2", "x": 2, "y": 3, "path": "DL", "color": "red" },
+    { "id": "a3", "x": 3, "y": 3, "path": "ULLD", "color": "green" },
+    { "id": "a4", "x": 4, "y": 3, "path": "RDDDLUUL", "color": "orange" },
+    { "id": "a5", "x": 1, "y": 1, "path": "LUU", "color": "purple" },
+    { "id": "a6", "x": 2, "y": 1, "path": "RDLLL", "color": "yellow" }
+  ]
 }

@@ -1,0 +1,37 @@
+# In-game text shown to players. One "key = text" per line; lines starting with # are comments.
+# {0}, {1} are filled in by code. Keys are listed in Scripts/Game/GameText.cs.
+
+level.title = Màn {0}
+level.playTest = Chơi thử: {0}
+
+win.title = Chiến thắng!
+win.allCleared = Phá đảo!
+win.message = Còn {0} giây và {1} tim
+win.reward = +{0}
+
+lose.outOfTime.title = Hết giờ!
+lose.outOfTime.message = Còn {0} mũi tên
+lose.outOfHearts.title = Thất bại!
+lose.outOfHearts.message = Hết tim, còn {0} mũi tên
+
+paused.title = Tạm dừng
+paused.message = Đồng hồ đang dừng
+
+exit.title = Thoát màn?
+exit.message = Lượt chơi này sẽ không được lưu
+
+button.replay = Chơi lại
+button.next = Màn tiếp
+button.resume = Chơi tiếp
+button.menu = Menu
+button.exit = Thoát
+
+freeze.label = Dừng giờ
+freeze.countdown = {0} giây
+
+booster.hint = Gợi ý
+booster.freeze = Dừng giờ
+
+shop.title = Cửa hàng
+shop.item = {0} x{1}
+shop.owned = Đang có {0}

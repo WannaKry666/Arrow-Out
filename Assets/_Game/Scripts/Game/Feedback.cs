@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ArrowOut.Game
 {
-    /// <summary>Lựa chọn của người chơi, nhớ qua các lần mở game.</summary>
+    /// <summary>Player choices, remembered across launches.</summary>
     static class Settings
     {
         public static bool Sound
@@ -11,24 +11,24 @@ namespace ArrowOut.Game
             set => PlayerPrefs.SetInt("sound", value ? 1 : 0);
         }
 
-        public static bool Vibration
+        public static bool Music
         {
-            get => PlayerPrefs.GetInt("vibration", 1) == 1;
-            set => PlayerPrefs.SetInt("vibration", value ? 1 : 0);
+            get => PlayerPrefs.GetInt("music", 1) == 1;
+            set => PlayerPrefs.SetInt("music", value ? 1 : 0);
         }
     }
 
-    /// <summary>Phát âm ngắn. Tên hằng là tên file trong Resources/Audio.</summary>
+    /// <summary>Plays short sounds. Constant names are file names in Resources/Audio.</summary>
     static class Sfx
     {
-        public const string Click = "click", Escape = "escape", Blocked = "blocked", Hint = "hint", Tick = "tick",
-            Win = "win", Lose = "lose";
+        public const string Click = "click", Escape = "escape", Blocked = "blocked", Hint = "hint", Freeze = "freeze", Tick = "tick",
+            Win = "win", Lose = "lose", Buy = "buy";
 
-        // Nhiều nguồn xoay vòng để âm chồng nhau được và đổi cao độ không ảnh hưởng âm đang phát.
+        // Several rotating sources so sounds can overlap and pitch changes do not affect a sound already playing.
         static readonly AudioSource[] Sources = new AudioSource[6];
         static int next;
 
-        /// <summary>Âm gần nhất đã phát, để test kiểm tra.</summary>
+        /// <summary>The last sound played, for tests to check.</summary>
         internal static string LastPlayed { get; set; }
 
         public static void Play(string name, float pitch = 1)
@@ -52,15 +52,30 @@ namespace ArrowOut.Game
         }
     }
 
-    static class Haptics
+    /// <summary>Background music looping across every screen.</summary>
+    static class Music
     {
-        /// <summary>Chỉ có tác dụng trên điện thoại. Unity tự thêm quyền VIBRATE khi thấy lời gọi này.</summary>
-        public static void Vibrate()
+        const float Volume = 0.35f; // quieter than effects so it does not drown them out
+
+        static AudioSource source;
+
+        public static bool IsPlaying => source && source.isPlaying;
+
+        /// <summary>Plays or stops according to the setting; turning it back on resumes where it stopped.</summary>
+        public static void Refresh()
         {
-            if (!Settings.Vibration) return;
-#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
-            Handheld.Vibrate();
-#endif
+            if (!source)
+            {
+                var holder = new GameObject("Music");
+                Object.DontDestroyOnLoad(holder);
+                source = holder.AddComponent<AudioSource>();
+                source.clip = Resources.Load<AudioClip>("Audio/music");
+                source.loop = true;
+                source.volume = Volume;
+                source.playOnAwake = false;
+            }
+            if (!Settings.Music) source.Pause();
+            else if (!source.isPlaying) source.Play();
         }
     }
 }

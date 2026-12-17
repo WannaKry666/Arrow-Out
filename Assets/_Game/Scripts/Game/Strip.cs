@@ -4,8 +4,8 @@ using UnityEngine;
 namespace ArrowOut.Game
 {
     /// <summary>
-    /// Đường gấp khúc dày, khớp bo tròn. Dùng thay LineRenderer vì LineRenderer bị méo
-    /// khi một đoạn ngắn hơn bề rộng, mà thân mũi tên và ống luôn có đoạn như vậy.
+    /// Thick polyline with rounded joins. Used instead of LineRenderer because LineRenderer distorts
+    /// when a segment is shorter than its width, and arrow bodies always have such segments.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     sealed class Strip : MonoBehaviour
@@ -75,7 +75,7 @@ namespace ArrowOut.Game
                 if (round) AddDisc(points[i]);
             }
             colors.Clear();
-            // Sprite tự đổi màu sang Linear, lưới tự dựng thì phải đổi tay mới cùng màu.
+            // Sprites convert colors to Linear automatically; a hand-built mesh must convert them manually to match.
             Color shown = QualitySettings.activeColorSpace == ColorSpace.Linear ? color.linear : color;
             for (int i = 0; i < vertices.Count; i++) colors.Add(shown);
 

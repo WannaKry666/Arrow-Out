@@ -18,11 +18,14 @@ using Object = UnityEngine.Object;
 
 namespace ArrowOut.Tests
 {
-    /// <summary>Chơi thật trong scene Game: nhấn theo tọa độ màn hình, không gọi thẳng luật chơi.</summary>
+    /// <summary>Real play in the Game scene: taps by screen coordinates, never calling the rules directly.</summary>
     public class GameSceneTests
     {
         const string ScenePath = "Assets/_Game/Scenes/Game.unity";
         const string ShotFolder = "Temp/ArrowOutShots";
+        const string TestBoosterPrefix = "test.boosters.";
+        const int TestHints = 3, TestFreezes = 1;
+        const string TestGoldKey = "test.gold";
 
         GameController game;
         RenderTexture screen;
@@ -31,13 +34,19 @@ namespace ArrowOut.Tests
         [UnitySetUp]
         public IEnumerator OpenScene()
         {
-            Progress.KeyPrefix = "test.won."; // không đụng vào tiến độ thật
-            foreach (LevelFile level in LevelRepository.LoadAll()) PlayerPrefs.DeleteKey(Progress.KeyPrefix + level.FileName);
+            Progress.KeyPrefix = "test.won."; // do not touch real progress
+            foreach (LevelFile level in LevelRepository.ListAll()) PlayerPrefs.DeleteKey(Progress.KeyPrefix + level.FileName);
+            Boosters.Unload();
+            Boosters.KeyPrefix = TestBoosterPrefix; // do not touch the player's real boosters
+            Boosters.Reset(TestHints, TestFreezes);
+            Gold.Unload();
+            Gold.Key = TestGoldKey; // do not touch the player's real gold
+            Gold.Reset(0);
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
                 new LoadSceneParameters(LoadSceneMode.Single));
             game = Object.FindFirstObjectByType<GameController>();
             screen = new RenderTexture(1080, 1920, 24);
-            game.Camera.targetTexture = screen; // màn hình dọc cố định, không phụ thuộc cửa sổ Game
+            game.Camera.targetTexture = screen; // fixed portrait screen, independent of the Game window
             AddDisplayCamera();
             yield return null;
             yield return null;
@@ -49,30 +58,37 @@ namespace ArrowOut.Tests
         {
             Time.timeScale = 1;
             Time.captureDeltaTime = 0;
-            foreach (LevelFile level in LevelRepository.LoadAll()) PlayerPrefs.DeleteKey(Progress.KeyPrefix + level.FileName);
+            foreach (LevelFile level in LevelRepository.ListAll()) PlayerPrefs.DeleteKey(Progress.KeyPrefix + level.FileName);
             Progress.KeyPrefix = "won.";
+            PlayerPrefs.DeleteKey(TestBoosterPrefix + "hint");
+            PlayerPrefs.DeleteKey(TestBoosterPrefix + "freeze");
+            Boosters.Unload();
+            Boosters.KeyPrefix = "boosters.";
+            PlayerPrefs.DeleteKey(TestGoldKey);
+            Gold.Unload();
+            Gold.Key = "gold";
             if (game) game.Camera.targetTexture = null;
             if (displayCamera) Object.Destroy(displayCamera);
             Object.Destroy(screen);
             yield return null;
         }
 
-        /// <summary>Camera của game đang vẽ vào <see cref="screen"/>; phần này chiếu lại hình đó lên cửa sổ Game để người xem theo dõi được test.</summary>
+        /// <summary>The game camera draws into <see cref="screen"/>; this shows that image on the Game window so a viewer can follow the test.</summary>
         void AddDisplayCamera()
         {
             displayCamera = new GameObject("Test Display Camera");
             var cam = displayCamera.AddComponent<Camera>();
-            cam.cullingMask = 0; // chỉ tô nền, để cửa sổ Game không báo "No cameras rendering"
+            cam.cullingMask = 0; // clear only, so the Game window does not report "No cameras rendering"
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = game.Camera.backgroundColor;
             cam.depth = game.Camera.depth - 1;
 
-            // Không có GraphicRaycaster nên không chặn cú nhấn của test.
+            // No GraphicRaycaster, so it does not block the test's taps.
             var canvas = new GameObject("Mirror").AddComponent<Canvas>();
             canvas.transform.SetParent(displayCamera.transform, false);
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var size = new Vector2(screen.width, screen.height);
-            var scaler = canvas.gameObject.AddComponent<CanvasScaler>(); // co vừa cửa sổ, giữ đúng tỉ lệ
+            var scaler = canvas.gameObject.AddComponent<CanvasScaler>(); // fit the window, keeping the aspect ratio
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.referenceResolution = size;
@@ -88,20 +104,30 @@ namespace ArrowOut.Tests
             float limit = Time.realtimeSinceStartup + 10;
             while (!done())
             {
-                Assert.That(Time.realtimeSinceStartup, Is.LessThan(limit), "chờ quá lâu: " + what);
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(limit), "waited too long: " + what);
                 yield return null;
             }
         }
 
-        IEnumerator WaitPlaying() => WaitUntil(() => game.Session.State == GameState.Playing, "vào ván");
+        IEnumerator WaitPlaying() => WaitUntil(() => game.Session.State == GameState.Playing, "start playing");
+
+        /// <summary>Level 1 has the guide hand, which blocks every tap except the indicated move; wrong-tap tests play level 2.</summary>
+        const int UnguidedLevel = 1;
+
+        IEnumerator PlayUnguidedLevel()
+        {
+            Assert.That(game.Levels[UnguidedLevel].Data.guide, Is.False);
+            game.StartLevel(UnguidedLevel);
+            yield return WaitPlaying();
+        }
 
         Vector2 ScreenPoint(Cell c) => game.Camera.WorldToScreenPoint(new Vector3(c.X + 0.5f, c.Y + 0.5f));
 
         void Tap(Cell c) => game.TapScreen(ScreenPoint(c));
 
-        ArrowGroup Free() => HintPicker.Pick(game.Session.Board);
+        Arrow Free() => HintPicker.Pick(game.Session.Board);
 
-        ArrowGroup Blocked() => game.Session.Board.Remaining.First(g => !game.Session.Board.CanEscape(g));
+        Arrow Blocked() => game.Session.Board.Remaining.First(a => !game.Session.Board.CanEscape(a));
 
         IEnumerator Shot(string name)
         {
@@ -125,7 +151,7 @@ namespace ArrowOut.Tests
 
             while (game.Session.State == GameState.Playing)
             {
-                Tap(Free().Arrows[0].Head);
+                Tap(Free().Head);
                 yield return null;
                 yield return null;
                 yield return null;
@@ -133,8 +159,8 @@ namespace ArrowOut.Tests
             }
             Assert.That(game.Session.State, Is.EqualTo(GameState.Won));
             Assert.That(game.Session.HeartsLeft, Is.EqualTo(3));
-            yield return WaitUntil(() => game.Hud.OverlayVisible, "bảng thắng");
-            Assert.That(game.Hud.OverlayTitle, Is.EqualTo("Chiến thắng!"));
+            yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
+            Assert.That(game.Hud.OverlayTitle, Is.EqualTo(GameText.Get(GameText.WinTitle)));
             yield return new WaitForSeconds(0.7f);
             yield return Shot("3_thang");
 
@@ -147,10 +173,10 @@ namespace ArrowOut.Tests
         [UnityTest]
         public IEnumerator WrongTaps_CostHearts_ThenLose()
         {
-            yield return WaitPlaying();
-            Cell head = Blocked().Arrows[0].Head;
+            yield return PlayUnguidedLevel();
+            Cell head = Blocked().Head;
             Tap(head);
-            Tap(head); // còn đang nhích: không trừ lần hai
+            Tap(head); // still bouncing: no second heart lost
             Assert.That(game.Session.HeartsLeft, Is.EqualTo(2));
             yield return null;
             yield return null;
@@ -162,14 +188,14 @@ namespace ArrowOut.Tests
                 Tap(head);
                 Assert.That(game.Session.HeartsLeft, Is.EqualTo(left));
             }
-            yield return WaitUntil(() => game.Hud.OverlayVisible, "bảng thua");
-            Assert.That(game.Hud.OverlayTitle, Is.EqualTo("Hết tim!"));
+            yield return WaitUntil(() => game.Hud.OverlayVisible, "lose panel");
+            Assert.That(game.Hud.OverlayTitle, Is.EqualTo(GameText.Get(GameText.OutOfHeartsTitle)));
             yield return Shot("5_het_tim");
 
             game.Hud.ActionButton.onClick.Invoke();
             yield return WaitPlaying();
-            Assert.That(game.Session.HeartsLeft, Is.EqualTo(3), "chơi lại thì đầy tim");
-            Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(game.Levels[0].Data.arrows.Length));
+            Assert.That(game.Session.HeartsLeft, Is.EqualTo(3), "replay restores all hearts");
+            Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(game.Levels[UnguidedLevel].Data.arrows.Length));
         }
 
         [UnityTest]
@@ -177,11 +203,11 @@ namespace ArrowOut.Tests
         {
             yield return WaitPlaying();
             Time.timeScale = 20;
-            yield return WaitUntil(() => game.Session.TimeLeft < 8, "gần hết giờ");
+            yield return WaitUntil(() => game.Session.TimeLeft < 8, "almost out of time");
             yield return Shot("6_gan_het_gio");
-            yield return WaitUntil(() => game.Hud.OverlayVisible, "bảng thua");
+            yield return WaitUntil(() => game.Hud.OverlayVisible, "lose panel");
             Assert.That(game.Session.LoseReason, Is.EqualTo(LoseReason.OutOfTime));
-            Assert.That(game.Hud.OverlayTitle, Is.EqualTo("Hết giờ!"));
+            Assert.That(game.Hud.OverlayTitle, Is.EqualTo(GameText.Get(GameText.OutOfTimeTitle)));
         }
 
         [UnityTest]
@@ -199,47 +225,118 @@ namespace ArrowOut.Tests
         }
 
         [UnityTest]
-        public IEnumerator Menu_UnlocksNextLevel_AfterWin_AndRemembersIt()
+        public IEnumerator Exit_AsksFirst_ThenLeavesToMenu()
         {
-            game.ShowMenu();
-            yield return null;
-            Assert.That(game.Menu.Buttons.Select(b => b.interactable),
-                Is.EqualTo(game.Levels.Select((_, i) => i == 0)), "mới vào chỉ mở màn 1");
-            yield return Shot("b4_menu_dau");
-
-            game.Menu.Buttons[0].onClick.Invoke();
-            Assert.That(game.Menu.Visible, Is.False);
             yield return WaitPlaying();
-            yield return WinByHints();
-            yield return WaitUntil(() => game.Hud.OverlayVisible, "bảng thắng");
+            game.Hud.ExitButton.onClick.Invoke();
+            Assert.That(game.Session.State, Is.EqualTo(GameState.Paused), "the clock stops while asking");
+            Assert.That(game.Hud.OverlayTitle, Is.EqualTo(GameText.Get(GameText.ExitTitle)));
+            yield return Shot("7b_hoi_thoat");
+            game.Hud.ActionButton.onClick.Invoke();
+            Assert.That(game.Hud.OverlayVisible, Is.False);
+            Assert.That(game.Session.State, Is.EqualTo(GameState.Playing), "Resume keeps playing");
+
+            game.Hud.ExitButton.onClick.Invoke();
             game.Hud.MenuButton.onClick.Invoke();
             yield return null;
             Assert.That(game.Menu.Visible, Is.True);
             Assert.That(game.Session, Is.Null);
-            Assert.That(game.Menu.Buttons[1].interactable, Is.True);
-            Assert.That(game.Menu.Buttons[2].interactable, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_PlaysFirstUnwonLevel_AndRemembersIt()
+        {
+            game.ShowMenu();
+            yield return null;
+            Assert.That(game.Menu.PlayIndex, Is.EqualTo(0), "fresh start plays level 1");
+            yield return Shot("b4_menu_dau");
+
+            game.Menu.PlayButton.onClick.Invoke();
+            Assert.That(game.Menu.Visible, Is.False);
+            Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(game.Levels[0].Data.arrows.Length));
+            yield return WaitPlaying();
+            yield return WinByHints();
+            yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
+            game.Hud.MenuButton.onClick.Invoke();
+            yield return null;
+            Assert.That(game.Menu.Visible, Is.True);
+            Assert.That(game.Session, Is.Null);
+            Assert.That(game.Menu.PlayIndex, Is.EqualTo(1), "winning level 1 moves Play to level 2");
             yield return Shot("b4_menu_sau");
 
-            // Mở lại scene như khi tắt rồi bật game.
+            // Reopen the scene as if the game was closed and opened again.
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
                 new LoadSceneParameters(LoadSceneMode.Single));
             game = Object.FindFirstObjectByType<GameController>();
             yield return null;
             Assert.That(game.Menu.Visible, Is.True);
-            Assert.That(game.Menu.Buttons[1].interactable, Is.True);
+            Assert.That(game.Menu.PlayIndex, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_AfterWinningAll_OpensLastLevel()
+        {
+            foreach (LevelFile level in game.Levels) Progress.MarkWon(level);
+            game.ShowMenu();
+            yield return new WaitForSeconds(0.5f);
+            int last = game.Levels.Count - 1;
+            Assert.That(game.Menu.PlayIndex, Is.EqualTo(last));
+            yield return Shot("b4_menu_pha_dao");
+
+            game.Menu.PlayButton.onClick.Invoke();
+            Assert.That(game.Menu.Visible, Is.False);
+            Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(game.Levels[last].Data.arrows.Length));
+        }
+
+        /// <summary>The level editor's Play Test button: opens the level in the temp file directly, a win saves no progress, Replay stays on that level.</summary>
+        [UnityTest]
+        public IEnumerator PlayTest_OpensLevelDirectly_WithoutTouchingProgress()
+        {
+            LevelData data = game.Levels[2].Data;
+            string file = Path.GetFullPath("Temp/ArrowOut/test_playtest.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            File.WriteAllText(file, LevelWriter.ToJson(data));
+            UnityEditor.EditorPrefs.SetString(GameController.PlayTestKey, file);
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath,
+                    new LoadSceneParameters(LoadSceneMode.Single));
+                game = Object.FindFirstObjectByType<GameController>();
+                game.Camera.targetTexture = screen;
+                yield return null;
+
+                Assert.That(game.Menu.Visible, Is.False, "skips the menu");
+                Assert.That(UnityEditor.EditorPrefs.HasKey(GameController.PlayTestKey), Is.False, "the key is used only once");
+                Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(data.arrows.Length));
+                yield return WaitPlaying();
+                yield return WinByHints();
+                yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
+                Assert.That(game.Levels.Any(Progress.IsWon), Is.False, "play test saves no progress");
+                Assert.That(GameController.PlayerGold.Gold, Is.Zero, "play test gives no gold");
+                Assert.That(game.Hud.RewardVisible, Is.False);
+
+                game.Hud.ActionButton.onClick.Invoke(); // Replay
+                yield return null;
+                Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(data.arrows.Length), "replay is the same test level");
+            }
+            finally
+            {
+                UnityEditor.EditorPrefs.DeleteKey(GameController.PlayTestKey);
+                File.Delete(file);
+            }
         }
 
         IEnumerator WinByHints()
         {
             while (game.Session.State == GameState.Playing)
             {
-                Tap(Free().Arrows[0].Head);
+                Tap(Free().Head);
                 yield return null;
             }
             Assert.That(game.Session.State, Is.EqualTo(GameState.Won));
         }
 
-        /// <summary>Chơi lần lượt mọi màn bằng nút "Màn tiếp", không cần biết có bao nhiêu màn.</summary>
+        /// <summary>Plays every level in turn with the Next button, without knowing how many there are.</summary>
         [UnityTest]
         public IEnumerator EveryLevel_CanBeWon_InOrder()
         {
@@ -250,9 +347,9 @@ namespace ArrowOut.Tests
                 yield return Shot($"b4_man_{i + 1}");
                 yield return WinByHints();
                 Assert.That(game.Session.HeartsLeft, Is.EqualTo(game.Levels[i].Data.hearts));
-                yield return WaitUntil(() => game.Hud.OverlayVisible, "bảng thắng");
+                yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
                 bool last = i == game.Levels.Count - 1;
-                Assert.That(game.Hud.OverlayTitle, Is.EqualTo(last ? "Phá đảo!" : "Chiến thắng!"));
+                Assert.That(game.Hud.OverlayTitle, Is.EqualTo(GameText.Get(last ? GameText.WinAllCleared : GameText.WinTitle)));
                 if (last) yield return Shot("b4_pha_dao");
                 else game.Hud.ActionButton.onClick.Invoke();
             }
@@ -268,8 +365,19 @@ namespace ArrowOut.Tests
                 yield return null;
                 Assert.That(game.Guide, Is.Not.Null.And.Not.EqualTo(null));
                 if (i == 0) yield return Shot("b5_huong_dan");
+
+                // Tapping another arrow (even a blocked one) does nothing.
+                int arrowsBefore = game.Session.Board.ArrowsLeft;
+                foreach (Arrow other in game.Session.Board.Remaining.ToList())
+                {
+                    if (other == Free()) continue;
+                    Tap(other.Head);
+                }
+                Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(arrowsBefore), "while guiding only the indicated move is allowed");
+                Assert.That(game.Session.HeartsLeft, Is.EqualTo(3), "a wrong tap while guiding costs no heart");
+
                 game.TapScreen(game.Camera.WorldToScreenPoint(game.Guide.Target));
-                Assert.That(game.Session.HeartsLeft, Is.EqualTo(3), "bàn tay phải chỉ đúng mũi tên đi được");
+                Assert.That(game.Session.HeartsLeft, Is.EqualTo(3), "the hand must point at a free arrow");
             }
             Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(game.Levels[0].Data.arrows.Length - 2));
             yield return null;
@@ -283,22 +391,25 @@ namespace ArrowOut.Tests
             try
             {
                 Settings.Sound = true;
-                yield return WaitPlaying();
+                yield return PlayUnguidedLevel();
                 game.Hud.HintButton.onClick.Invoke();
                 Assert.That(Sfx.LastPlayed, Is.EqualTo(Sfx.Hint));
-                Tap(Blocked().Arrows[0].Head);
+                Tap(Blocked().Head);
                 Assert.That(Sfx.LastPlayed, Is.EqualTo(Sfx.Blocked));
-                Tap(Free().Arrows[0].Head);
+                Tap(Free().Head);
                 Assert.That(Sfx.LastPlayed, Is.EqualTo(Sfx.Escape));
-                foreach (string name in new[] { Sfx.Click, Sfx.Escape, Sfx.Blocked, Sfx.Hint, Sfx.Tick, Sfx.Win, Sfx.Lose })
+                foreach (string name in new[] { Sfx.Click, Sfx.Escape, Sfx.Blocked, Sfx.Hint, Sfx.Freeze, Sfx.Tick, Sfx.Win, Sfx.Lose })
                     Assert.That(Resources.Load<AudioClip>("Audio/" + name), Is.Not.Null, name);
 
                 game.Hud.PauseButton.onClick.Invoke();
-                game.Hud.OverlaySettings.SoundButton.onClick.Invoke();
+                game.Hud.SettingsButton.onClick.Invoke();
+                game.SettingsPanel.SoundSwitch.onClick.Invoke();
                 Assert.That(Settings.Sound, Is.False);
+                game.SettingsPanel.CloseButton.onClick.Invoke();
+                Assert.That(game.SettingsPanel.Visible, Is.False);
                 Sfx.LastPlayed = null;
                 game.Hud.ActionButton.onClick.Invoke();
-                Tap(Free().Arrows[0].Head);
+                Tap(Free().Head);
                 Assert.That(Sfx.LastPlayed, Is.Null);
             }
             finally
@@ -308,106 +419,323 @@ namespace ArrowOut.Tests
         }
 
         [UnityTest]
+        public IEnumerator Music_LoopsEverywhere_AndCanBeTurnedOff()
+        {
+            bool music = Settings.Music, sound = Settings.Sound;
+            try
+            {
+                Settings.Music = Settings.Sound = true;
+                Music.Refresh();
+                yield return null;
+                Assert.That(Music.IsPlaying, Is.True);
+                game.ShowMenu();
+                game.Menu.SettingsButton.onClick.Invoke();
+                yield return new WaitForSeconds(0.5f);
+                yield return Shot("d_cai_dat");
+                AssertButtonsApart("settings", game.SettingsPanel.transform);
+
+                game.SettingsPanel.MusicSwitch.onClick.Invoke();
+                Assert.That(Settings.Music, Is.False);
+                Assert.That(Settings.Sound, Is.True, "turning music off must not turn sound effects off");
+                yield return null;
+                Assert.That(Music.IsPlaying, Is.False);
+                yield return Shot("d_tat_nhac");
+                game.SettingsPanel.MusicSwitch.onClick.Invoke();
+                yield return null;
+                Assert.That(Music.IsPlaying, Is.True);
+            }
+            finally
+            {
+                Settings.Music = music;
+                Settings.Sound = sound;
+                Music.Refresh();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator HintButton_LightsFreeArrow_UntilItLeaves()
         {
             yield return WaitPlaying();
             int hints = game.Session.HintsLeft;
-            ArrowGroup expected = Free();
+            Arrow expected = Free();
             game.Hud.HintButton.onClick.Invoke();
-            game.Hud.HintButton.onClick.Invoke(); // bấm lại khi chưa dùng: không tốn thêm lượt
+            game.Hud.HintButton.onClick.Invoke(); // pressing again before it is used costs nothing
             Assert.That(game.Session.HintsLeft, Is.EqualTo(hints - 1));
-            ArrowView view = game.BoardView.ViewOf(expected.Arrows[0]);
+            ArrowView view = game.BoardView.ViewOf(expected);
             Assert.That(view.IsHinted, Is.True);
             yield return new WaitForSeconds(0.2f);
             yield return Shot("8_goi_y");
 
-            Tap(expected.Arrows[0].Head);
+            Tap(expected.Head);
             Assert.That(view.IsHinted, Is.False);
             while (game.Session.HintsLeft > 0)
             {
                 game.Hud.HintButton.onClick.Invoke();
-                Tap(Free().Arrows[0].Head);
+                Tap(Free().Head);
             }
             yield return null;
-            Assert.That(game.Hud.HintButton.interactable, Is.False);
+            Assert.That(game.Shop.Visible, Is.False);
+            game.Hud.HintButton.onClick.Invoke();
+            Assert.That(game.Shop.Visible, Is.True, "out of hints: the button opens the shop");
+            game.Shop.Hide();
         }
 
-        // ---- Màn thử nhỏ, mỗi yếu tố một màn và một màn gộp ----
-
-        const string CornerLevel = @"{ ""width"": 5, ""height"": 5, ""timeLimit"": 60, ""arrows"": [
-            { ""id"": ""a"", ""x"": 0, ""y"": 1, ""path"": ""RR"", ""color"": ""blue"" },
-            { ""id"": ""b"", ""x"": 3, ""y"": 3, ""path"": ""RU"", ""color"": ""red"" } ],
-            ""corners"": [ { ""x"": 4, ""y"": 1, ""open"": ""LU"" }, { ""x"": 0, ""y"": 4, ""open"": ""RD"" } ] }";
-
-        const string PipeLevel = @"{ ""width"": 6, ""height"": 6, ""timeLimit"": 60, ""arrows"": [
-            { ""id"": ""a"", ""x"": 0, ""y"": 0, ""path"": ""R"", ""color"": ""blue"" },
-            { ""id"": ""b"", ""x"": 3, ""y"": 5, ""path"": ""RR"", ""color"": ""red"" } ],
-            ""pipes"": [ { ""x"": 2, ""y"": 0, ""path"": ""RRUU"" } ] }";
-
-        const string LinkLevel = @"{ ""width"": 6, ""height"": 5, ""timeLimit"": 60, ""arrows"": [
-            { ""id"": ""a"", ""x"": 1, ""y"": 0, ""path"": ""UU"", ""color"": ""blue"" },
-            { ""id"": ""b"", ""x"": 4, ""y"": 1, ""path"": ""UR"", ""color"": ""green"" },
-            { ""id"": ""c"", ""x"": 0, ""y"": 4, ""path"": ""RR"", ""color"": ""red"" } ],
-            ""links"": [ { ""a"": ""a"", ""b"": ""b"" } ] }";
-
-        // Thứ tự gỡ: cặp l1-l2, b, c, rồi p đi qua ống.
-        const string MixedLevel = @"{ ""width"": 7, ""height"": 7, ""timeLimit"": 60, ""hints"": 2, ""arrows"": [
-            { ""id"": ""l1"", ""x"": 0, ""y"": 2, ""path"": ""UU"", ""color"": ""teal"" },
-            { ""id"": ""l2"", ""x"": 2, ""y"": 2, ""path"": ""UU"", ""color"": ""green"" },
-            { ""id"": ""b"", ""x"": 6, ""y"": 4, ""path"": ""LL"", ""color"": ""red"" },
-            { ""id"": ""c"", ""x"": 3, ""y"": 6, ""path"": ""R"", ""color"": ""purple"" },
-            { ""id"": ""p"", ""x"": 0, ""y"": 0, ""path"": ""R"", ""color"": ""blue"" } ],
-            ""links"": [ { ""a"": ""l1"", ""b"": ""l2"" } ],
-            ""corners"": [ { ""x"": 5, ""y"": 6, ""open"": ""LD"" } ],
-            ""pipes"": [ { ""x"": 3, ""y"": 0, ""path"": ""RU"" } ] }";
-
-        static IEnumerable Samples()
+        [UnityTest]
+        public IEnumerator FreezeButton_StopsClock_LocksItself_ThenClockRunsAgain()
         {
-            yield return new TestCaseData("goc", CornerLevel).SetName("Sample_Corners").Returns(null);
-            yield return new TestCaseData("ong", PipeLevel).SetName("Sample_Pipes").Returns(null);
-            yield return new TestCaseData("cap", LinkLevel).SetName("Sample_Links").Returns(null);
-            yield return new TestCaseData("gop", MixedLevel).SetName("Sample_Mixed").Returns(null);
-        }
-
-        /// <summary>Gỡ hết màn và theo dõi đầu mũi tên trên màn hình có đi đúng đường luật đã tính không.</summary>
-        [UnityTest, TestCaseSource(nameof(Samples))]
-        public IEnumerator Sample_ArrowsFollowTheirRoutes(string shot, string json)
-        {
-            Time.captureDeltaTime = 1 / 60f; // bước đều để không nhảy qua ô nào
-            LevelFile file = LevelRepository.Parse(shot, json);
-            game.StartLevel(file.Data, "Thử " + shot);
             yield return WaitPlaying();
-            yield return Shot($"b3_{shot}_0");
+            Button button = game.Hud.FreezeButton;
+            Text label = button.transform.Find("Face/Label").GetComponent<Text>();
+            Assert.That(button.interactable, Is.True);
+            Assert.That(label.text, Is.EqualTo(GameText.Get(GameText.FreezeLabel)));
+            var icon = (RectTransform)button.transform.Find("Face/Icon");
+            Assert.That(label.rectTransform.anchoredPosition.x - label.preferredWidth / 2,
+                Is.GreaterThan(icon.anchoredPosition.x + icon.rect.width / 2), "label overlaps the icon");
+            Sfx.LastPlayed = null;
+            button.onClick.Invoke();
+            float before = game.Session.TimeLeft;
+            yield return new WaitForSeconds(0.3f);
+            Assert.That(game.Session.TimeLeft, Is.EqualTo(before));
+            Assert.That(button.interactable, Is.False);
+            Assert.That(label.text, Is.EqualTo(GameText.Get(GameText.FreezeCountdown, 10)));
+            if (Settings.Sound) Assert.That(Sfx.LastPlayed, Is.EqualTo(Sfx.Freeze));
+            yield return Shot("9_dung_gio");
+
+            Time.timeScale = 10;
+            yield return WaitUntil(() => !game.Session.IsFrozen, "freeze time over");
+            yield return null;
+            yield return null;
+            Assert.That(game.Session.TimeLeft, Is.LessThan(before));
+            Assert.That(label.text, Is.EqualTo(GameText.Get(GameText.FreezeLabel)));
+            Assert.That(game.Session.FreezesLeft, Is.Zero, "the player had only 1 freeze");
+            Assert.That(button.interactable, Is.True, "out of freezes the button opens the shop");
+            yield return Shot("9_het_luot_dung");
+
+            Time.timeScale = 1;
+            game.StartLevel(0);
+            yield return WaitPlaying();
+            yield return null;
+            Assert.That(game.Session.FreezesLeft, Is.Zero, "replay does not refill: boosters are the player's, not the level's");
+            Assert.That(PlayerPrefs.GetInt(TestBoosterPrefix + "freeze", -1), Is.Zero, "used freeze is saved");
+
+            game.Session.Boosters.Add(Booster.Freeze, 1);
+            yield return null;
+            button.onClick.Invoke();
+            Assert.That(game.Session.IsFrozen, Is.True);
+            Assert.That(game.Shop.Visible, Is.False, "with a freeze the button freezes instead of opening the shop");
+        }
+
+        [UnityTest]
+        public IEnumerator FirstWin_GivesLevelGold_WinningAgainGivesNone()
+        {
+            int gold = GameConfig.Current.GoldFor(game.Levels[0].Data);
+            Assert.That(gold, Is.GreaterThan(0));
+            yield return WaitPlaying();
+            yield return WinByHints();
+            yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
+            Assert.That(GameController.PlayerGold.Gold, Is.EqualTo(gold));
+            Assert.That(PlayerPrefs.GetInt(TestGoldKey, -1), Is.EqualTo(gold), "gold is saved");
+            Assert.That(game.Hud.RewardVisible, Is.True);
+            Assert.That(game.Hud.RewardText, Is.EqualTo(GameText.Get(GameText.WinReward, gold)));
+            yield return new WaitForSeconds(0.6f);
+            yield return Shot("e_thuong_vang");
+            Transform buttons = game.Hud.ActionButton.transform.parent;
+            AssertButtonsApart("win with reward", buttons);
+            Rect reward = ScreenRect(buttons.parent.Find("Reward"));
+            Assert.That(reward.yMin, Is.GreaterThan(ScreenRect(game.Hud.ActionButton.transform).yMax), "reward overlaps the button");
+            Assert.That(reward.yMax, Is.LessThan(ScreenRect(buttons.parent.Find("Message")).center.y), "reward overlaps the message");
+
+            game.StartLevel(0);
+            yield return WaitPlaying();
+            yield return WinByHints();
+            yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel again");
+            Assert.That(GameController.PlayerGold.Gold, Is.EqualTo(gold), "a level already won gives no more gold");
+            Assert.That(game.Hud.RewardVisible, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator Shop_FromMenu_SpendsGoldOnBoosters()
+        {
+            const int start = 130;
+            Gold.Reset(start);
+            game.ShowMenu();
+            yield return null;
+            game.Menu.ShopButton.onClick.Invoke();
+            ShopPanel shop = game.Shop;
+            Assert.That(shop.Visible, Is.True);
+            Assert.That(shop.Rows.Select(r => r.Offer), Is.EqualTo(GameConfig.Current.shopOffers));
+            yield return new WaitForSeconds(0.4f);
+            yield return Shot("f_shop");
+            AssertButtonsApart("shop", shop.transform);
+
+            ShopRow pack = shop.Rows.First(r => r.Offer.booster == Booster.Hint && r.Offer.amount > 1);
+            int hints = GameController.PlayerBoosters.Hints;
+            pack.BuyButton.onClick.Invoke();
+            Assert.That(GameController.PlayerGold.Gold, Is.EqualTo(start - pack.Offer.price));
+            Assert.That(GameController.PlayerBoosters.Hints, Is.EqualTo(hints + pack.Offer.amount));
+            Assert.That(PlayerPrefs.GetInt(TestBoosterPrefix + "hint"), Is.EqualTo(hints + pack.Offer.amount), "boosters are saved");
+            Assert.That(PlayerPrefs.GetInt(TestGoldKey), Is.EqualTo(start - pack.Offer.price), "gold is saved");
+
+            int left = GameController.PlayerGold.Gold;
+            foreach (ShopRow row in shop.Rows)
+                Assert.That(row.BuyButton.interactable, Is.EqualTo(row.Offer.price <= left), $"{row.Offer.booster} x{row.Offer.amount}");
+            ShopRow tooDear = shop.Rows.First(r => r.Offer.price > left);
+            Assert.That(shop.Buy(tooDear), Is.False);
+            Assert.That(GameController.PlayerGold.Gold, Is.EqualTo(left), "not enough gold: nothing changes");
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("f_shop_da_mua");
+
+            shop.CloseButton.onClick.Invoke();
+            Assert.That(shop.Visible, Is.False);
+            Assert.That(game.Menu.Visible, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator EmptyBooster_OpensShop_AndTheClockWaits()
+        {
+            Boosters.Reset(0, 0);
+            Gold.Reset(50);
+            yield return PlayUnguidedLevel();
+            yield return null;
+            yield return Shot("f_het_booster");
+            game.Hud.HintButton.onClick.Invoke();
+            Assert.That(game.Shop.Visible, Is.True, "no hints left: the button opens the shop");
+            Assert.That(game.Session.State, Is.EqualTo(GameState.Paused));
+            float time = game.Session.TimeLeft;
+            yield return new WaitForSeconds(0.4f);
+            Assert.That(game.Session.TimeLeft, Is.EqualTo(time), "the clock waits while shopping");
+            yield return Shot("f_shop_trong_man");
+
+            ShopRow one = game.Shop.Rows.First(r => r.Offer.booster == Booster.Hint && r.Offer.amount == 1);
+            one.BuyButton.onClick.Invoke();
+            game.Shop.CloseButton.onClick.Invoke();
+            Assert.That(game.Session.State, Is.EqualTo(GameState.Playing));
+            Assert.That(game.Session.HintsLeft, Is.EqualTo(1));
+            game.Hud.HintButton.onClick.Invoke();
+            Assert.That(game.Shop.Visible, Is.False, "with a hint the button gives a hint");
+            Assert.That(game.Session.HintsLeft, Is.Zero);
+
+            game.Hud.FreezeButton.onClick.Invoke();
+            Assert.That(game.Shop.Visible, Is.True, "no freezes left: the shop opens");
+            game.Shop.Hide();
+            Assert.That(game.Session.State, Is.EqualTo(GameState.Playing));
+        }
+
+        /// <summary>Common screen aspect ratios: every button on screen, none overlapping each other or the board.</summary>
+        [UnityTest]
+        public IEnumerator Layout_FitsScreen([Values("9x16", "9x20", "3x4")] string ratio)
+        {
+            Object.Destroy(screen);
+            int height = ratio == "9x20" ? 2400 : 1920, width = ratio == "3x4" ? 1440 : 1080;
+            screen = new RenderTexture(width, height, 24);
+            game.Camera.targetTexture = screen;
+            yield return null;
+            yield return WaitPlaying();
+            yield return null;
+            yield return Shot($"c_{ratio}_van");
+            AssertButtonsApart("in play");
+            Transform panel = game.BoardView.transform.Find("Panel");
+            Bounds board = panel.GetComponent<SpriteRenderer>().bounds;
+            Assert.That(game.Camera.WorldToScreenPoint(board.max).y,
+                Is.LessThan(ScreenRect(GameObject.Find("TipCard").transform).yMin), "board overlaps the tip");
+            Assert.That(game.Camera.WorldToScreenPoint(board.min).y,
+                Is.GreaterThan(ScreenRect(game.Hud.HintButton.transform).yMax), "board overlaps the hint button");
+            Assert.That(game.Camera.WorldToScreenPoint(board.min).y,
+                Is.GreaterThan(ScreenRect(game.Hud.FreezeButton.transform).yMax), "board overlaps the freeze button");
+
+            game.Hud.PauseButton.onClick.Invoke();
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot($"c_{ratio}_dung");
+            AssertButtonsApart("paused", game.Hud.ActionButton.transform.parent);
+            Transform cover = game.Hud.ActionButton.GetComponentsInParent<Transform>()
+                .First(t => t.name == "Overlay").Find("Background");
+            Assert.That(cover.GetComponent<Image>().color.a, Is.EqualTo(1), "the board shows through");
+            Rect covered = ScreenRect(cover);
+            Assert.That(covered.xMin, Is.LessThanOrEqualTo(1));
+            Assert.That(covered.yMin, Is.LessThanOrEqualTo(1));
+            Assert.That(covered.xMax, Is.GreaterThanOrEqualTo(width - 1));
+            Assert.That(covered.yMax, Is.GreaterThanOrEqualTo(height - 1));
+
+            game.ShowMenu();
+            yield return null;
+            yield return Shot($"c_{ratio}_menu");
+            AssertButtonsApart("main screen", game.Menu.transform);
+        }
+
+        void AssertButtonsApart(string where, Transform root = null)
+        {
+            Button[] buttons = (root ? root : game.Hud.transform).GetComponentsInChildren<Button>()
+                .Where(InView).ToArray();
+            Assert.That(buttons, Is.Not.Empty);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Rect a = ScreenRect(buttons[i].transform);
+                Assert.That(a.xMin >= 0 && a.yMin >= 0 && a.xMax <= screen.width && a.yMax <= screen.height, Is.True,
+                    $"{where}: {buttons[i].name} is off screen");
+                for (int k = 0; k < i; k++)
+                    Assert.That(a.Overlaps(ScreenRect(buttons[k].transform)), Is.False,
+                        $"{where}: {buttons[i].name} overlaps {buttons[k].name}");
+            }
+        }
+
+        /// <summary>Buttons in a scroll list may be outside the viewport; those do not count.</summary>
+        bool InView(Button button)
+        {
+            var scroll = button.GetComponentInParent<ScrollRect>();
+            if (!scroll) return true;
+            Rect view = ScreenRect(scroll.viewport), rect = ScreenRect(button.transform);
+            return rect.yMin >= view.yMin && rect.yMax <= view.yMax;
+        }
+
+        Rect ScreenRect(Transform t)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)t).GetWorldCorners(corners);
+            Vector2 min = game.Camera.WorldToScreenPoint(corners[0]), max = game.Camera.WorldToScreenPoint(corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        // a is blocked by b; remove b first.
+        const string SmallLevel = @"{ ""width"": 5, ""height"": 5, ""timeLimit"": 60, ""arrows"": [
+            { ""id"": ""a"", ""x"": 0, ""y"": 1, ""path"": ""RR"", ""color"": ""blue"" },
+            { ""id"": ""b"", ""x"": 3, ""y"": 0, ""path"": ""RU"", ""color"": ""red"" } ] }";
+
+        /// <summary>Clears the level and tracks the arrow heads on screen to check they follow the routes the rules computed.</summary>
+        [UnityTest]
+        public IEnumerator Arrows_FollowTheirRoutes()
+        {
+            Time.captureDeltaTime = 1 / 60f; // fixed steps so no cell is skipped
+            LevelFile file = LevelRepository.Parse("thu", SmallLevel);
+            game.StartLevel(file.Data, "Test");
+            yield return WaitPlaying();
+            yield return Shot("b3_thu_0");
 
             int hearts = game.Session.HeartsLeft;
-            Tap(Blocked().Arrows[0].Head);
+            Tap(Blocked().Head);
             Assert.That(game.Session.HeartsLeft, Is.EqualTo(hearts - 1));
-            yield return WaitUntil(() => !game.BoardView.AnyMoving, "lùi về");
+            yield return WaitUntil(() => !game.BoardView.AnyMoving, "bounce back");
 
             int step = 0;
             while (game.Session.State == GameState.Playing)
             {
-                ArrowGroup group = Free();
-                var heads = group.Arrows.ToDictionary(a => a, a => new HashSet<Cell>());
-                var views = group.Arrows.ToDictionary(a => a, a => game.BoardView.ViewOf(a));
-                Tap(group.Arrows[0].Head);
+                Arrow arrow = Free();
+                var passed = new HashSet<Cell>();
+                ArrowView view = game.BoardView.ViewOf(arrow);
+                Tap(arrow.Head);
                 step++;
-                for (int frame = 0; views.Values.Any(v => v); frame++)
+                for (int frame = 0; view; frame++)
                 {
-                    foreach (Arrow a in group.Arrows)
-                        if (views[a]) heads[a].Add(BoardView.CellAt(views[a].HeadPosition));
-                    if (frame == 14) yield return Shot($"b3_{shot}_{step}");
-                    Assert.That(frame, Is.LessThan(600), "mũi tên không ra khỏi bảng");
+                    passed.Add(BoardView.CellAt(view.HeadPosition));
+                    if (frame == 14) yield return Shot($"b3_thu_{step}");
+                    Assert.That(frame, Is.LessThan(600), "arrow did not leave the board");
                     yield return null;
                 }
-                foreach (Arrow a in group.Arrows)
-                    Assert.That(a.Route.Cells, Is.SubsetOf(heads[a]), $"{a} đi sai đường");
+                Assert.That(arrow.Route, Is.SubsetOf(passed), $"{arrow} took the wrong route");
             }
             Assert.That(game.Session.State, Is.EqualTo(GameState.Won));
-            Assert.That(Object.FindObjectsByType<LinkView>(FindObjectsSortMode.None), Is.Empty, "dây nối còn sót");
         }
 
-        /// <summary>Đi hết đường từ thiết bị: chuột giả lập -> Input System -> bảng và nút.</summary>
+        /// <summary>The full path from the device: simulated mouse -> Input System -> board and buttons.</summary>
         [UnityTest]
         public IEnumerator MouseClick_ReachesArrowAndPauseButton()
         {
@@ -417,14 +745,14 @@ namespace ArrowOut.Tests
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode =
                 InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            // Chuột thật nhúc nhích giữa chừng sẽ giành mất Pointer.current, nên tạm tắt.
+            // Real mouse movement midway would take over Pointer.current, so it is disabled for now.
             List<Pointer> real = InputSystem.devices.OfType<Pointer>().Where(p => p.enabled).ToList();
             foreach (Pointer p in real) InputSystem.DisableDevice(p);
             Mouse mouse = InputSystem.AddDevice<Mouse>();
             try
             {
                 int before = game.Session.Board.ArrowsLeft;
-                yield return Click(mouse, ScreenPoint(Free().Arrows[0].Head));
+                yield return Click(mouse, ScreenPoint(Free().Head));
                 Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(before - 1));
 
                 Vector2 button = RectTransformUtility.WorldToScreenPoint(game.Camera,

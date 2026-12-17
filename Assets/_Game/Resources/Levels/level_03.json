@@ -1,29 +1,19 @@
 {
-  "name": "Đường ống",
-  "width": 8, "height": 10,
-  "timeLimit": 90, "hints": 2, "hearts": 3,
-  "tip": "Chui vào miệng này của ống, ra ở miệng kia",
+  "name": "Đan xen",
+  "width": 10, "height": 9,
+  "timeLimit": 120, "hearts": 3, "gold": 20,
   "arrows": [
-    { "id": "a1", "x": 2, "y": 9, "path": "DDLDDL", "color": "yellow" },
-    { "id": "a2", "x": 3, "y": 9, "path": "RDLDR", "color": "pink" },
-    { "id": "a3", "x": 7, "y": 9, "path": "DLDRD", "color": "blue" },
-    { "id": "a4", "x": 0, "y": 6, "path": "UURUL", "color": "teal" },
-    { "id": "a5", "x": 5, "y": 6, "path": "RDRDL", "color": "red" },
-    { "id": "a6", "x": 3, "y": 5, "path": "URDR", "color": "green" },
-    { "id": "a7", "x": 5, "y": 4, "path": "DLDDLL", "color": "purple" },
-    { "id": "a8", "x": 6, "y": 3, "path": "RDLL", "color": "orange" },
-    { "id": "a9", "x": 0, "y": 2, "path": "URU", "color": "red" },
-    { "id": "a10", "x": 1, "y": 2, "path": "RURD", "color": "green" },
-    { "id": "a11", "x": 1, "y": 0, "path": "ULD", "color": "orange" },
-    { "id": "a12", "x": 2, "y": 0, "path": "RRRURRD", "color": "blue" }
-  ],
-  "links": [],
-  "corners": [
-    { "x": 2, "y": 6, "open": "DL" },
-    { "x": 5, "y": 7, "open": "UL" }
-  ],
-  "pipes": [
-    { "x": 5, "y": 8, "path": "UR" },
-    { "x": 2, "y": 5, "path": "DRR" }
+    { "id": "a1", "x": 7, "y": 8, "path": "LLLLDRDL", "color": "blue" },
+    { "id": "a2", "x": 1, "y": 7, "path": "LDRRUULL", "color": "red" },
+    { "id": "a3", "x": 5, "y": 7, "path": "DR", "color": "green" },
+    { "id": "a4", "x": 6, "y": 7, "path": "RD", "color": "orange" },
+    { "id": "a5", "x": 7, "y": 4, "path": "LLDD", "color": "purple" },
+    { "id": "a6", "x": 1, "y": 3, "path": "UULDD", "color": "yellow" },
+    { "id": "a7", "x": 3, "y": 3, "path": "LUURRRRRRDD", "color": "pink" },
+    { "id": "a8", "x": 7, "y": 3, "path": "LDDDLLLLLL", "color": "teal" },
+    { "id": "a9", "x": 0, "y": 1, "path": "URD", "color": "blue" },
+    { "id": "a10", "x": 5, "y": 1, "path": "LLLURRUUL", "color": "red" },
+    { "id": "a11", "x": 7, "y": 0, "path": "UURDD", "color": "green" },
+    { "id": "a12", "x": 9, "y": 0, "path": "UUUUUUUULDD", "color": "purple" }
   ]
 }

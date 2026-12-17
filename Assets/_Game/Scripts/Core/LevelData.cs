@@ -2,55 +2,33 @@ using System;
 
 namespace ArrowOut.Core
 {
-    // Khớp 1-1 với file JSON của màn chơi. Tên trường là tên khóa trong JSON.
+    // Maps 1:1 to a level JSON file. Field names are the JSON keys.
 
     [Serializable]
     public class LevelData
     {
+        /// <summary>Value of <see cref="gold"/> when the file does not set it.</summary>
+        public const int NoGold = -1;
+
         public string name = "";
         public int width;
         public int height;
         public float timeLimit;
-        public int hints;
         public int hearts = 3;
-        public string tip = "";  // lời nhắc hiện trên bảng, có thể bỏ trống
-        public bool guide;       // bàn tay chỉ vào vài mũi tên đầu
+        public int gold = NoGold; // gold for the first win; NoGold means use the default in GameConfig
+        public string tip = "";  // hint text shown above the board, may be empty
+        public bool guide;       // hand pointer on the first few arrows
+        public string[] mask;    // board shape, see BoardShape; empty means a full rectangle
         public ArrowData[] arrows = Array.Empty<ArrowData>();
-        public LinkData[] links = Array.Empty<LinkData>();
-        public CornerData[] corners = Array.Empty<CornerData>();
-        public PipeData[] pipes = Array.Empty<PipeData>();
     }
 
     [Serializable]
     public class ArrowData
     {
         public string id;
-        public int x;        // ô đuôi
+        public int x;        // tail cell
         public int y;
-        public string path;  // các bước từ đuôi tới đầu: U, D, L, R
+        public string path;  // steps from tail to head: U, D, L, R
         public string color;
-    }
-
-    [Serializable]
-    public class LinkData
-    {
-        public string a;
-        public string b;
-    }
-
-    [Serializable]
-    public class CornerData
-    {
-        public int x;
-        public int y;
-        public string open;  // hai cạnh mở vuông góc, ví dụ "LU"
-    }
-
-    [Serializable]
-    public class PipeData
-    {
-        public int x;        // ô miệng thứ nhất
-        public int y;
-        public string path;  // các bước tới miệng thứ hai
     }
 }

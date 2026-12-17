@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace ArrowOut.Game
 {
-    /// <summary>Co khung vào phần màn hình không bị tai thỏ hay thanh vuốt che.</summary>
+    /// <summary>Shrinks the frame to the part of the screen not covered by a notch or gesture bar.</summary>
     sealed class SafeArea : MonoBehaviour
     {
         Rect applied;
 
-        /// <summary>Vùng an toàn tính theo tỉ lệ màn hình, 0 tới 1.</summary>
+        /// <summary>Safe area as a fraction of the screen, 0 to 1.</summary>
         public static Rect Normalized
         {
             get

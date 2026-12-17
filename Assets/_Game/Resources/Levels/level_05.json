@@ -1,42 +1,30 @@
 {
   "name": "Tổng lực",
-  "width": 10, "height": 13,
-  "timeLimit": 110, "hints": 1, "hearts": 3,
+  "width": 12, "height": 16,
+  "timeLimit": 180, "hearts": 3, "gold": 30,
   "arrows": [
-    { "id": "a1", "x": 5, "y": 12, "path": "LDLU", "color": "blue" },
-    { "id": "a2", "x": 6, "y": 12, "path": "RDL", "color": "green" },
-    { "id": "a3", "x": 0, "y": 11, "path": "URDDL", "color": "yellow" },
-    { "id": "a4", "x": 3, "y": 10, "path": "DRURD", "color": "orange" },
-    { "id": "a5", "x": 9, "y": 9, "path": "UULUR", "color": "pink" },
-    { "id": "a6", "x": 4, "y": 8, "path": "RRURU", "color": "purple" },
-    { "id": "a7", "x": 0, "y": 6, "path": "UURUL", "color": "red" },
-    { "id": "a8", "x": 1, "y": 6, "path": "RURULU", "color": "teal" },
-    { "id": "a9", "x": 6, "y": 6, "path": "LURRU", "color": "teal" },
-    { "id": "a10", "x": 7, "y": 6, "path": "DDRU", "color": "orange" },
-    { "id": "a11", "x": 8, "y": 6, "path": "URULU", "color": "yellow" },
-    { "id": "a12", "x": 9, "y": 6, "path": "DDDDLU", "color": "pink" },
-    { "id": "a13", "x": 2, "y": 5, "path": "RURU", "color": "red" },
-    { "id": "a14", "x": 4, "y": 5, "path": "RRDLD", "color": "green" },
-    { "id": "a15", "x": 0, "y": 4, "path": "URDRD", "color": "blue" },
-    { "id": "a16", "x": 6, "y": 3, "path": "RDLD", "color": "purple" },
-    { "id": "a17", "x": 5, "y": 2, "path": "DLDRRR", "color": "pink" },
-    { "id": "a18", "x": 3, "y": 1, "path": "UURU", "color": "yellow" },
-    { "id": "a19", "x": 8, "y": 1, "path": "DRU", "color": "red" },
-    { "id": "a20", "x": 0, "y": 0, "path": "UUURD", "color": "teal" }
-  ],
-  "links": [
-    { "a": "a7", "b": "a3" },
-    { "a": "a14", "b": "a9" },
-    { "a": "a20", "b": "a15" }
-  ],
-  "corners": [
-    { "x": 7, "y": 1, "open": "UL" },
-    { "x": 8, "y": 10, "open": "DR" },
-    { "x": 2, "y": 1, "open": "UR" },
-    { "x": 5, "y": 11, "open": "UR" }
-  ],
-  "pipes": [
-    { "x": 3, "y": 0, "path": "LLU" },
-    { "x": 2, "y": 12, "path": "DD" }
+    { "id": "a1", "x": 7, "y": 15, "path": "LDRDR", "color": "blue" },
+    { "id": "a2", "x": 8, "y": 15, "path": "DRURR", "color": "red" },
+    { "id": "a3", "x": 1, "y": 14, "path": "LURRRRRDLLLDR", "color": "green" },
+    { "id": "a4", "x": 10, "y": 14, "path": "RDLLDRRDD", "color": "orange" },
+    { "id": "a5", "x": 5, "y": 12, "path": "RRRDD", "color": "purple" },
+    { "id": "a6", "x": 4, "y": 11, "path": "LLLLUURDRRRURR", "color": "yellow" },
+    { "id": "a7", "x": 5, "y": 11, "path": "RRD", "color": "pink" },
+    { "id": "a8", "x": 9, "y": 11, "path": "RDL", "color": "teal" },
+    { "id": "a9", "x": 4, "y": 10, "path": "RRDL", "color": "blue" },
+    { "id": "a10", "x": 4, "y": 9, "path": "LULDD", "color": "red" },
+    { "id": "a11", "x": 7, "y": 9, "path": "RRDRDL", "color": "green" },
+    { "id": "a12", "x": 10, "y": 9, "path": "RDDDDLULD", "color": "purple" },
+    { "id": "a13", "x": 3, "y": 8, "path": "RRRRRDLLLL", "color": "orange" },
+    { "id": "a14", "x": 2, "y": 6, "path": "URDDLDLUUUUUUL", "color": "pink" },
+    { "id": "a15", "x": 4, "y": 5, "path": "URRRRDLDDDDD", "color": "yellow" },
+    { "id": "a16", "x": 5, "y": 5, "path": "RDLLL", "color": "teal" },
+    { "id": "a17", "x": 9, "y": 3, "path": "DRRDLDR", "color": "blue" },
+    { "id": "a18", "x": 10, "y": 3, "path": "RULLLDD", "color": "red" },
+    { "id": "a19", "x": 2, "y": 2, "path": "DLDLUUUUUUUUU", "color": "green" },
+    { "id": "a20", "x": 5, "y": 1, "path": "URUL", "color": "orange" },
+    { "id": "a21", "x": 6, "y": 1, "path": "DLLU", "color": "purple" },
+    { "id": "a22", "x": 9, "y": 1, "path": "LDR", "color": "pink" },
+    { "id": "a23", "x": 2, "y": 0, "path": "RUURULLLD", "color": "yellow" }
   ]
 }

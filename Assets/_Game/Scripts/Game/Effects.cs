@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ArrowOut.Game
 {
-    /// <summary>Bàn tay chỉ vào mũi tên nên nhấn, dùng cho màn có "guide": true.</summary>
+    /// <summary>Hand pointing at the arrow to tap, used for levels with "guide": true.</summary>
     sealed class GuideHand : MonoBehaviour
     {
         const float Size = 1.5f;
@@ -32,20 +32,20 @@ namespace ArrowOut.Game
 
         void LateUpdate()
         {
-            // Nhấp nhô dọc theo ngón tay, đầu ngón chạm đúng đích.
+            // Bob along the finger so the fingertip lands right on the target.
             float lift = 0.18f * (0.5f + 0.5f * Mathf.Sin(Time.time * 6));
             Vector3 finger = transform.localRotation * Vector3.up;
             transform.localPosition = target - finger * (Shapes.HandTip * Size + lift);
         }
     }
 
-    /// <summary>Giấy màu rơi khi thắng, vẽ trên cả giao diện.</summary>
+    /// <summary>Confetti falling on a win, drawn over the UI.</summary>
     sealed class Confetti : MonoBehaviour
     {
         const int Count = 70;
         const float Seconds = 2.6f;
 
-        /// <param name="board">Giấy màu biến mất cùng bảng khi sang màn khác.</param>
+        /// <param name="board">The confetti disappears with the board when moving to another level.</param>
         public static void Burst(Camera cam, Transform board)
         {
             var confetti = new GameObject("Confetti").AddComponent<Confetti>();
@@ -88,7 +88,7 @@ namespace ArrowOut.Game
 
     static class Tween
     {
-        /// <summary>Phóng từ cỡ ban đầu về cỡ thật, hơi quá đà rồi lắng lại.</summary>
+        /// <summary>Scales from the start size to full size, overshooting slightly before settling.</summary>
         public static IEnumerator Pop(Transform target, float from, float seconds)
         {
             for (float t = 0; t < seconds && target; t += Time.deltaTime)

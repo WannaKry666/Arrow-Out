@@ -5,14 +5,7 @@ namespace ArrowOut.Core
 {
     public enum Dir { Up, Right, Down, Left }
 
-    public static class DirExtensions
-    {
-        public static Dir Opposite(this Dir d) => (Dir)(((int)d + 2) % 4);
-
-        public static bool IsPerpendicularTo(this Dir a, Dir b) => ((int)a + (int)b) % 2 == 1;
-    }
-
-    /// <summary>Một ô trên bảng. (0,0) ở góc dưới bên trái.</summary>
+    /// <summary>A board cell. (0,0) is the bottom-left corner.</summary>
     public readonly struct Cell : IEquatable<Cell>
     {
         public readonly int X;
@@ -39,7 +32,7 @@ namespace ArrowOut.Core
 
     public static class PathText
     {
-        /// <summary>Đọc chuỗi "RRU" thành các hướng. Trả về false nếu có ký tự lạ.</summary>
+        /// <summary>Parses a string like "RRU" into directions. Returns false on an unknown character.</summary>
         public static bool TryParse(string text, out List<Dir> dirs)
         {
             dirs = new List<Dir>();

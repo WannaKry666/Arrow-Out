@@ -10,21 +10,25 @@ namespace ArrowOut.Core
         public IReadOnlyList<string> Errors => errors;
         public bool IsValid => errors.Count == 0;
 
-        /// <summary>Bảng sẵn sàng để chơi; null nếu màn có lỗi.</summary>
+        /// <summary>The board ready to play; null if the level has errors.</summary>
         public Board Board { get; internal set; }
 
         public int ArrowCount { get; internal set; }
 
-        /// <summary>Số lần gỡ liên tiếp phải làm theo thứ tự, tính cả lần cuối. 1 nghĩa là không có gì bị chặn.</summary>
+        /// <summary>Number of removals that must happen in order, counting the last one. 1 means nothing is blocked.</summary>
         public int LongestChain { get; internal set; }
 
-        /// <summary>Số mũi tên đi được ngay khi vào màn.</summary>
+        /// <summary>Number of arrows free to move when the level starts.</summary>
         public int InitiallyFree { get; internal set; }
+
+        /// <summary>Round-by-round solve order. Present even when arrows block each other in a loop, so the tool can show stuck arrows;
+        /// null if an error happened before this step (off the board, overlapping, self-blocking).</summary>
+        public SolveOrder Order { get; internal set; }
 
         internal void Error(string message) => errors.Add(message);
     }
 
-    /// <summary>Đổi dữ liệu màn thành bảng chơi, đồng thời tìm mọi lỗi khiến màn không chơi được.</summary>
+    /// <summary>Turns level data into a playable board while finding every error that makes the level unplayable.</summary>
     public static class LevelValidator
     {
         public static LevelReport Validate(LevelData data)
@@ -38,28 +42,27 @@ namespace ArrowOut.Core
 
             CheckSettings(data, report);
             if (data.width < 1 || data.height < 1) return report;
+            // With a broken mask we cannot tell which cells belong to the board, so checking arrows is pointless.
+            List<string> maskProblems = BoardShape.MaskProblems(data);
+            foreach (string e in maskProblems) report.Error(e);
+            if (maskProblems.Count > 0) return report;
 
-            var owner = new Dictionary<Cell, string>(); // ô -> tên vật đang chiếm
-            List<Corner> corners = ReadCorners(data, owner, report);
-            List<Pipe> pipes = ReadPipes(data, owner, report);
+            var owner = new Dictionary<Cell, string>(); // cell -> name of the piece occupying it
             List<Arrow> arrows = ReadArrows(data, owner, report);
-            List<ArrowGroup> groups = ReadGroups(data, arrows, report);
 
-            // Bố cục sai thì đường đi tính ra cũng vô nghĩa.
+            // With a broken layout the computed routes are meaningless too.
             if (!report.IsValid) return report;
 
-            TraceRoutes(data, arrows, corners, pipes, report);
+            TraceRoutes(data, arrows, report);
             if (!report.IsValid) return report;
 
-            FindBlockers(groups, report);
-            if (!report.IsValid) return report;
-
-            MeasureChains(groups, report);
+            FindBlockers(arrows);
+            MeasureChains(arrows, report);
             if (!report.IsValid) return report;
 
             report.ArrowCount = arrows.Count;
-            report.InitiallyFree = groups.Where(g => g.Blockers.Count == 0).Sum(g => g.Arrows.Count);
-            report.Board = new Board(data.width, data.height, groups, corners, pipes);
+            report.InitiallyFree = arrows.Count(a => a.Blockers.Count == 0);
+            report.Board = new Board(BoardShape.Of(data), arrows);
             return report;
         }
 
@@ -69,41 +72,8 @@ namespace ArrowOut.Core
                 report.Error($"Kích thước bảng {data.width}x{data.height} không hợp lệ.");
             if (!(data.timeLimit > 0)) report.Error("timeLimit phải lớn hơn 0.");
             if (data.hearts < 1) report.Error("hearts phải từ 1 trở lên.");
-            if (data.hints < 0) report.Error("hints không được âm.");
+            if (data.gold < 0 && data.gold != LevelData.NoGold) report.Error("gold không được âm.");
             if (data.arrows == null || data.arrows.Length == 0) report.Error("Màn không có mũi tên nào.");
-        }
-
-        static List<Corner> ReadCorners(LevelData data, Dictionary<Cell, string> owner, LevelReport report)
-        {
-            var result = new List<Corner>();
-            foreach (CornerData c in data.corners ?? new CornerData[0])
-            {
-                string label = $"Góc tại ({c.x},{c.y})";
-                if (!PathText.TryParse(c.open, out List<Dir> open) || open.Count != 2 ||
-                    !open[0].IsPerpendicularTo(open[1]))
-                {
-                    report.Error($"{label}: open = \"{c.open}\" phải là 2 cạnh vuông góc, ví dụ \"LU\".");
-                    continue;
-                }
-                var cell = new Cell(c.x, c.y);
-                Claim(new[] { cell }, label, data, owner, report);
-                result.Add(new Corner { Cell = cell, OpenA = open[0], OpenB = open[1] });
-            }
-            return result;
-        }
-
-        static List<Pipe> ReadPipes(LevelData data, Dictionary<Cell, string> owner, LevelReport report)
-        {
-            var result = new List<Pipe>();
-            foreach (PipeData p in data.pipes ?? new PipeData[0])
-            {
-                string label = $"Ống tại ({p.x},{p.y})";
-                if (!TryReadPath(p.path, label, report, out List<Dir> steps)) continue;
-                List<Cell> cells = PathText.Walk(new Cell(p.x, p.y), steps);
-                Claim(cells, label, data, owner, report);
-                result.Add(new Pipe { Cells = cells, Steps = steps });
-            }
-            return result;
         }
 
         static List<Arrow> ReadArrows(LevelData data, Dictionary<Cell, string> owner, LevelReport report)
@@ -145,6 +115,8 @@ namespace ArrowOut.Core
             {
                 if (c.X < 0 || c.Y < 0 || c.X >= data.width || c.Y >= data.height)
                     report.Error($"{label}: ô {c} nằm ngoài bảng.");
+                else if (!BoardShape.Contains(data, c))
+                    report.Error($"{label}: ô {c} nằm ngoài hình bảng.");
                 else if (owner.TryGetValue(c, out string other))
                     report.Error(other == label
                         ? $"{label}: tự đè lên mình tại ô {c}."
@@ -154,99 +126,44 @@ namespace ArrowOut.Core
             }
         }
 
-        static List<ArrowGroup> ReadGroups(LevelData data, List<Arrow> arrows, LevelReport report)
+        static void TraceRoutes(LevelData data, List<Arrow> arrows, LevelReport report)
         {
-            var byId = arrows.ToDictionary(a => a.Id);
-            var groups = new List<ArrowGroup>();
-
-            foreach (LinkData link in data.links ?? new LinkData[0])
-            {
-                string label = $"Liên kết {link.a}-{link.b}";
-                if (link.a == null || link.b == null ||
-                    !byId.TryGetValue(link.a, out Arrow a) || !byId.TryGetValue(link.b, out Arrow b))
-                    report.Error($"{label}: không tìm thấy mũi tên.");
-                else if (a == b)
-                    report.Error($"{label}: mũi tên không thể nối với chính nó.");
-                else if (a.Group != null || b.Group != null)
-                    report.Error($"{label}: mỗi mũi tên chỉ được nằm trong một cặp.");
-                else
-                    groups.Add(NewGroup(a, b));
-            }
-
-            groups.AddRange(arrows.Where(a => a.Group == null).Select(a => NewGroup(a)));
-            return groups;
-        }
-
-        static ArrowGroup NewGroup(params Arrow[] arrows)
-        {
-            var group = new ArrowGroup { Arrows = arrows };
-            foreach (Arrow a in arrows) a.Group = group;
-            return group;
-        }
-
-        static void TraceRoutes(LevelData data, List<Arrow> arrows, List<Corner> corners, List<Pipe> pipes,
-            LevelReport report)
-        {
-            var cornerAt = corners.ToDictionary(c => c.Cell);
-            var pipeAt = new Dictionary<Cell, Pipe>();
-            foreach (Pipe p in pipes)
-                foreach (Cell c in p.Cells)
-                    pipeAt[c] = p;
-
             foreach (Arrow a in arrows)
             {
-                a.Route = PathTracer.Trace(data.width, data.height, a.Body, a.HeadDir, cornerAt, pipeAt);
-                switch (a.Route.End)
-                {
-                    case RouteEnd.HitsObstacle:
-                        report.Error($"Mũi tên {a.Id}: đâm vào góc hoặc ống nên không bao giờ thoát được.");
-                        break;
-                    case RouteEnd.HitsSelf:
-                        report.Error($"Mũi tên {a.Id}: tự chặn đường của chính nó.");
-                        break;
-                }
+                a.Route = PathTracer.Trace(data.width, data.height, a.Body, a.HeadDir);
+                if (a.Route == null) report.Error($"Mũi tên {a.Id}: tự chặn đường của chính nó.");
             }
         }
 
-        static void FindBlockers(List<ArrowGroup> groups, LevelReport report)
+        static void FindBlockers(List<Arrow> arrows)
         {
             var arrowAt = new Dictionary<Cell, Arrow>();
-            foreach (Arrow a in groups.SelectMany(g => g.Arrows))
+            foreach (Arrow a in arrows)
                 foreach (Cell c in a.Body)
                     arrowAt[c] = a;
 
-            foreach (ArrowGroup g in groups)
+            foreach (Arrow a in arrows)
             {
-                var blockers = new HashSet<ArrowGroup>();
-                foreach (Arrow a in g.Arrows)
-                    foreach (Cell c in a.Route.Cells)
-                        if (arrowAt.TryGetValue(c, out Arrow other))
-                            blockers.Add(other.Group);
-
-                if (blockers.Remove(g))
-                    report.Error($"Cặp {string.Join("-", g.Arrows)}: hai mũi tên cản đường nhau.");
-                g.Blockers = blockers;
+                var blockers = new HashSet<Arrow>();
+                foreach (Cell c in a.Route)
+                    if (arrowAt.TryGetValue(c, out Arrow other))
+                        blockers.Add(other);
+                a.Blockers = blockers;
             }
         }
 
-        /// <summary>Gỡ theo từng lượt mọi nhóm đang tự do. Số lượt là chuỗi dài nhất; còn sót là chặn nhau thành vòng.</summary>
-        static void MeasureChains(List<ArrowGroup> groups, LevelReport report)
+        /// <summary>The number of rounds is the longest chain; anything left over is blocked in a loop.</summary>
+        static void MeasureChains(List<Arrow> arrows, LevelReport report)
         {
-            var left = new HashSet<ArrowGroup>(groups);
-            int rounds = 0;
-            while (left.Count > 0)
+            SolveOrder order = SolveOrder.Compute(arrows);
+            report.Order = order;
+            if (!order.Solvable)
             {
-                List<ArrowGroup> free = left.Where(g => !g.Blockers.Any(left.Contains)).ToList();
-                if (free.Count == 0)
-                {
-                    IEnumerable<string> ids = groups.Where(left.Contains).SelectMany(g => g.Arrows).Select(a => a.Id);
-                    report.Error($"Màn không giải được: các mũi tên {string.Join(", ", ids)} chặn nhau thành vòng tròn hoặc kẹt sau vòng đó.");
-                    return;
-                }
-                left.ExceptWith(free);
-                rounds++;
+                IEnumerable<string> ids = order.Stuck.Select(a => a.Id);
+                report.Error($"Màn không giải được: các mũi tên {string.Join(", ", ids)} chặn nhau thành vòng tròn hoặc kẹt sau vòng đó.");
+                return;
             }
-            report.LongestChain = rounds;
+            report.LongestChain = order.Rounds.Count;
         }
     }
 }

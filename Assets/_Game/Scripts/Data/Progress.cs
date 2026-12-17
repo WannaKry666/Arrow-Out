@@ -6,10 +6,10 @@ using UnityEngine;
 
 namespace ArrowOut.Data
 {
-    /// <summary>Nhớ màn nào đã thắng. Lưu theo tên file nên thêm màn mới không làm mất tiến độ cũ.</summary>
+    /// <summary>Remembers which levels were won. Keyed by file name so adding levels does not lose old progress.</summary>
     public static class Progress
     {
-        // Test đổi tiền tố để không đụng vào tiến độ thật của người chơi.
+        // Tests change the prefix so they do not touch the player's real progress.
         internal static string KeyPrefix = "won.";
 
         public static bool IsWon(LevelFile level) => PlayerPrefs.GetInt(KeyPrefix + level.FileName, 0) == 1;
@@ -20,7 +20,14 @@ namespace ArrowOut.Data
             PlayerPrefs.Save();
         }
 
-        /// <summary>Màn đầu luôn mở; màn sau mở khi đã thắng màn liền trước hoặc chính nó.</summary>
+        /// <summary>Forgets that this level was won. Used by the level picker in the Editor.</summary>
+        public static void Forget(LevelFile level)
+        {
+            PlayerPrefs.DeleteKey(KeyPrefix + level.FileName);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>The first level is always open; later levels open once the previous one (or itself) is won.</summary>
         public static bool IsUnlocked(IReadOnlyList<LevelFile> levels, int index) =>
             index == 0 || IsWon(levels[index - 1]) || IsWon(levels[index]);
     }
