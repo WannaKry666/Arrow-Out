@@ -22,12 +22,6 @@ namespace ArrowOut.Editor
             PlayerSettings.defaultWebScreenWidth = 540;
             PlayerSettings.defaultWebScreenHeight = 960;
 
-            // Smaller download: strip unused code, optimise for size, skip the Unity logo splash.
-            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
-            PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
-            PlayerSettings.SplashScreen.show = false;
-            ShrinkArtForWeb();
-
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { "Assets/_Game/Scenes/Game.unity" },
@@ -44,37 +38,6 @@ namespace ArrowOut.Editor
 
             FitPageToWindow(Path.Combine(OutputFolder, "index.html"));
             Debug.Log($"Build web xong: {summary.totalSize / (1024 * 1024)} MB trong {OutputFolder}/.");
-        }
-
-        const string ArtFolder = "Assets/_Game/Art";
-        const int BackgroundMaxSize = 1024;
-        const int ArtMaxSize = 512;
-
-        /// <summary>
-        /// The art is packed uncompressed, so large images dominate the download. On a 1080-wide screen robots and
-        /// buttons are drawn a few hundred pixels wide, so the web build caps them at 512 and full-screen backgrounds
-        /// at 1024. Only the WebGL override changes: other platforms keep the full-size art.
-        /// </summary>
-        static void ShrinkArtForWeb()
-        {
-            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { ArtFolder }))
-            {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (AssetImporter.GetAtPath(path) is not TextureImporter importer) continue;
-
-                int cap = Path.GetFileName(path).StartsWith("background") ? BackgroundMaxSize : ArtMaxSize;
-                importer.GetSourceTextureWidthAndHeight(out int width, out int height);
-                if (Mathf.Max(width, height) <= cap) continue;
-
-                TextureImporterPlatformSettings web = importer.GetPlatformTextureSettings("WebGL");
-                if (web.overridden && web.maxTextureSize == cap) continue;
-
-                web.overridden = true;
-                web.maxTextureSize = cap;
-                web.format = TextureImporterFormat.RGBA32;
-                importer.SetPlatformTextureSettings(web);
-                importer.SaveAndReimport();
-            }
         }
 
         const string FixedSize =
