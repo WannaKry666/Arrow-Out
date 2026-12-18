@@ -12,3 +12,4 @@
 | Booster, vàng, shop | Claude Code | Gợi ý, Dừng giờ, ví vàng, shop | Booster thành kho của người chơi; vàng chỉ thưởng lần thắng đầu |
 | Test tự chơi | Claude Code | Test PlayMode chơi thắng, thua | Cửa sổ Game trắng khi chạy test, phải sửa |
 | README | Claude Code | Soạn nháp, đo số liệu độ khó | _(tự điền)_ |
+| Build và đăng bản web | Claude Code, Unity CLI, GitHub Actions | Cài module WebGL, script build, khung tự co theo cửa sổ, workflow đăng GitHub Pages | Script xoá nhầm thư mục Docs/ (Windows không phân biệt hoa thường), phải khôi phục; build hết bộ nhớ, phải tắt Unity để build batchmode; chọn build trên máy thay vì để tài khoản Unity trên GitHub |
