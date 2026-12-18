@@ -159,14 +159,14 @@ namespace ArrowOut.Tests
             }
             Assert.That(game.Session.State, Is.EqualTo(GameState.Won));
             Assert.That(game.Session.HeartsLeft, Is.EqualTo(3));
-            yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
-            Assert.That(game.Hud.OverlayTitle, Is.EqualTo(GameText.Get(GameText.WinTitle)));
+            yield return WaitUntil(() => game.WinPanel.Visible, "win panel");
+            Assert.That(game.WinPanel.Rating, Is.EqualTo(GameText.Get(GameText.WinPerfect)), "no heart lost is perfect");
             yield return new WaitForSeconds(0.7f);
             yield return Shot("3_thang");
 
-            game.Hud.ActionButton.onClick.Invoke();
+            game.WinPanel.ContinueButton.onClick.Invoke();
             yield return WaitPlaying();
-            Assert.That(game.Hud.OverlayVisible, Is.False);
+            Assert.That(game.WinPanel.Visible, Is.False);
             Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(game.Levels[1].Data.arrows.Length));
         }
 
@@ -256,8 +256,8 @@ namespace ArrowOut.Tests
             Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(game.Levels[0].Data.arrows.Length));
             yield return WaitPlaying();
             yield return WinByHints();
-            yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
-            game.Hud.MenuButton.onClick.Invoke();
+            yield return WaitUntil(() => game.WinPanel.Visible, "win panel");
+            game.WinPanel.CloseButton.onClick.Invoke();
             yield return null;
             Assert.That(game.Menu.Visible, Is.True);
             Assert.That(game.Session, Is.Null);
@@ -310,12 +310,12 @@ namespace ArrowOut.Tests
                 Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(data.arrows.Length));
                 yield return WaitPlaying();
                 yield return WinByHints();
-                yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
+                yield return WaitUntil(() => game.WinPanel.Visible, "win panel");
                 Assert.That(game.Levels.Any(Progress.IsWon), Is.False, "play test saves no progress");
                 Assert.That(GameController.PlayerGold.Gold, Is.Zero, "play test gives no gold");
-                Assert.That(game.Hud.RewardVisible, Is.False);
+                Assert.That(game.WinPanel.RewardVisible, Is.False);
 
-                game.Hud.ActionButton.onClick.Invoke(); // Replay
+                game.WinPanel.ContinueButton.onClick.Invoke(); // Replay
                 yield return null;
                 Assert.That(game.Session.Board.ArrowsLeft, Is.EqualTo(data.arrows.Length), "replay is the same test level");
             }
@@ -347,11 +347,11 @@ namespace ArrowOut.Tests
                 yield return Shot($"b4_man_{i + 1}");
                 yield return WinByHints();
                 Assert.That(game.Session.HeartsLeft, Is.EqualTo(game.Levels[i].Data.hearts));
-                yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
+                yield return WaitUntil(() => game.WinPanel.Visible, "win panel");
                 bool last = i == game.Levels.Count - 1;
-                Assert.That(game.Hud.OverlayTitle, Is.EqualTo(GameText.Get(last ? GameText.WinAllCleared : GameText.WinTitle)));
+                Assert.That(game.WinPanel.Rating, Is.EqualTo(GameText.Get(last ? GameText.WinAllCleared : GameText.WinPerfect)));
                 if (last) yield return Shot("b4_pha_dao");
-                else game.Hud.ActionButton.onClick.Invoke();
+                else game.WinPanel.ContinueButton.onClick.Invoke();
             }
             Assert.That(game.Levels.All(Progress.IsWon), Is.True);
         }
@@ -532,25 +532,25 @@ namespace ArrowOut.Tests
             Assert.That(gold, Is.GreaterThan(0));
             yield return WaitPlaying();
             yield return WinByHints();
-            yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel");
+            yield return WaitUntil(() => game.WinPanel.Visible, "win panel");
             Assert.That(GameController.PlayerGold.Gold, Is.EqualTo(gold));
             Assert.That(PlayerPrefs.GetInt(TestGoldKey, -1), Is.EqualTo(gold), "gold is saved");
-            Assert.That(game.Hud.RewardVisible, Is.True);
-            Assert.That(game.Hud.RewardText, Is.EqualTo(GameText.Get(GameText.WinReward, gold)));
-            yield return new WaitForSeconds(0.6f);
+            Assert.That(game.WinPanel.RewardVisible, Is.True);
+            Assert.That(game.WinPanel.RewardText, Is.EqualTo(GameText.Get(GameText.WinReward, gold)));
+            yield return new WaitForSeconds(1f);
             yield return Shot("e_thuong_vang");
-            Transform buttons = game.Hud.ActionButton.transform.parent;
-            AssertButtonsApart("win with reward", buttons);
-            Rect reward = ScreenRect(buttons.parent.Find("Reward"));
-            Assert.That(reward.yMin, Is.GreaterThan(ScreenRect(game.Hud.ActionButton.transform).yMax), "reward overlaps the button");
-            Assert.That(reward.yMax, Is.LessThan(ScreenRect(buttons.parent.Find("Message")).center.y), "reward overlaps the message");
+            AssertButtonsApart("win with reward", game.WinPanel.transform);
+            Rect reward = ScreenRect(game.WinPanel.RewardTransform);
+            Assert.That(reward.yMin, Is.GreaterThan(ScreenRect(game.WinPanel.ContinueButton.transform).yMax), "reward overlaps the button");
 
             game.StartLevel(0);
             yield return WaitPlaying();
             yield return WinByHints();
-            yield return WaitUntil(() => game.Hud.OverlayVisible, "win panel again");
+            yield return WaitUntil(() => game.WinPanel.Visible, "win panel again");
             Assert.That(GameController.PlayerGold.Gold, Is.EqualTo(gold), "a level already won gives no more gold");
-            Assert.That(game.Hud.RewardVisible, Is.False);
+            Assert.That(game.WinPanel.RewardVisible, Is.False);
+            yield return new WaitForSeconds(0.6f);
+            yield return Shot("e_thang_khong_vang");
         }
 
         [UnityTest]

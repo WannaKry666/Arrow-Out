@@ -9,7 +9,7 @@ namespace ArrowOut.Game
     /// <summary>Sorting order, higher draws on top.</summary>
     static class Layers
     {
-        public const int PanelShadow = -1, Panel = 0, Dot = 1, Glow = 4, Arrow = 5, Guide = 20, Confetti = 110;
+        public const int PanelShadow = -1, Panel = 0, Dot = 1, Arrow = 5, Guide = 20, Confetti = 110;
     }
 
     /// <summary>Visuals of the board. Each cell is 1 unit wide, the board's bottom-left corner is at the origin.</summary>

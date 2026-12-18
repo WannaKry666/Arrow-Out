@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -7,9 +8,12 @@ using UnityEngine.UI;
 
 namespace ArrowOut.Game
 {
-    enum OverlayKind { Won, OutOfHearts, OutOfTime, Paused, Exit }
+    enum OverlayKind { OutOfHearts, OutOfTime, Paused, Exit }
 
-    /// <summary>Top bar (exit, timer, hearts, settings), level number and message panel. The layout lives in the Hud prefab.</summary>
+    /// <summary>
+    /// Top bar (exit, timer, hearts, settings), level number and the message panel for losing, pausing and leaving.
+    /// Winning has its own <see cref="WinPanel"/>. The layout lives in the Hud prefab.
+    /// </summary>
     sealed class Hud : MonoBehaviour
     {
         [Header("In play")]
@@ -73,13 +77,13 @@ namespace ArrowOut.Game
         [SerializeField] Color heartLostColor;
 
         [Header("Message panel")]
-        [Tooltip("Lớp phủ chứa bảng thông báo thắng, thua, tạm dừng")]
+        [Tooltip("Lớp phủ chứa bảng thông báo thua, tạm dừng, thoát")]
         [SerializeField] GameObject overlay;
-        [Tooltip("Tiêu đề bảng thông báo, ví dụ \"Chiến thắng!\"")]
+        [Tooltip("Tiêu đề bảng thông báo, ví dụ \"Hết giờ!\"")]
         [SerializeField] Text title;
         [Tooltip("Dòng mô tả dưới tiêu đề")]
         [SerializeField] Text message;
-        [Tooltip("Chữ trên nút chính, ví dụ \"Màn tiếp\" hoặc \"Chơi lại\"")]
+        [Tooltip("Chữ trên nút chính, ví dụ \"Chơi tiếp\" hoặc \"Chơi lại\"")]
         [SerializeField] Text actionLabel;
         [Tooltip("Nút chính của bảng thông báo")]
         [SerializeField] Button actionButton;
@@ -97,8 +101,6 @@ namespace ArrowOut.Game
         [SerializeField] Image cardEdge;
         [Tooltip("Biểu tượng trên đầu thẻ, đổi theo kiểu thông báo")]
         [SerializeField] Image overlayIcon;
-        [Tooltip("Màu và biểu tượng khi thắng")]
-        [SerializeField] OverlayLook wonLook;
         [Tooltip("Màu và biểu tượng khi hết tim")]
         [SerializeField] OverlayLook outOfHeartsLook;
         [Tooltip("Màu và biểu tượng khi hết giờ")]
@@ -111,14 +113,6 @@ namespace ArrowOut.Game
         [SerializeField] float cardHeightWithSettings;
         [Tooltip("Chiều cao thẻ khi không có nút Cài đặt")]
         [SerializeField] float cardHeight;
-        [Tooltip("Dòng vàng thưởng trên bảng thắng, chỉ hiện khi được vàng")]
-        [SerializeField] GameObject reward;
-        [Tooltip("Số vàng thưởng, ví dụ \"+20\"")]
-        [SerializeField] Text rewardAmount;
-        [Tooltip("Nhóm các nút của bảng thông báo, dịch xuống khi có dòng vàng thưởng")]
-        [SerializeField] RectTransform overlayButtons;
-        [Tooltip("Dòng vàng thưởng chiếm bao nhiêu chiều cao")]
-        [SerializeField] float rewardHeight;
 
         [Serializable]
         struct OverlayLook
@@ -127,8 +121,16 @@ namespace ArrowOut.Game
             [Tooltip("Biểu tượng trên đầu thẻ")] public Sprite icon;
         }
 
+        // Frost over the timer card while the clock is frozen, built in code (see Shapes.Frost).
+        static readonly Color FrostColor = new Color(0.86f, 0.96f, 1f);
+        const float FrostIn = 0.25f, ShatterSeconds = 0.45f;
+        const int Shards = 6;
+
         readonly List<Image> hearts = new List<Image>();
         int shownHearts;
+        Image frost;
+        bool shownFrozen;
+        Coroutine frostIn;
 
         public Button ExitButton => exitButton;
         public Button PauseButton => pauseButton;
@@ -137,8 +139,6 @@ namespace ArrowOut.Game
         public Button FreezeButton => freezeButton;
         public Button MenuButton => menuButton;
         public Button SettingsButton => settingsButton;
-        public bool RewardVisible => reward.activeSelf;
-        public string RewardText => rewardAmount.text;
         public bool OverlayVisible => overlay.activeSelf;
         public string OverlayTitle => title.text;
 
@@ -148,6 +148,7 @@ namespace ArrowOut.Game
             tip.text = tipText;
             tipCard.SetActive(!string.IsNullOrEmpty(tipText));
             shownHearts = heartCount;
+            ClearFrost();
             Samples.Clear(heartRow);
             hearts.Clear();
             for (int i = 0; i < heartCount; i++) hearts.Add(Instantiate(heartPrefab, heartRow));
@@ -159,6 +160,7 @@ namespace ArrowOut.Game
             int s = Mathf.CeilToInt(secondsLeft);
             time.text = $"{s / 60}:{s % 60:00}";
             PaintClock(secondsLeft, frozen);
+            ShowFrost(frozen);
             for (int i = 0; i < hearts.Count; i++) hearts[i].color = i < heartsLeft ? heartColor : heartLostColor;
             if (heartsLeft < shownHearts) PunchLostHearts(heartsLeft);
         }
@@ -171,6 +173,116 @@ namespace ArrowOut.Game
             // Bounce at the start of each second, still while the timer is frozen.
             float beat = warning ? secondsLeft - Mathf.Floor(secondsLeft) : 0;
             timeEdge.transform.localScale = Vector3.one * (1 + 0.08f * beat * beat);
+        }
+
+        /// <summary>Ice forms on the timer card when the clock freezes and shatters when it runs again.</summary>
+        void ShowFrost(bool frozen)
+        {
+            if (frozen == shownFrozen)
+            {
+                if (frozen && frostIn == null) frost.color = FrostAlpha(0.85f + 0.15f * Mathf.Sin(Time.time * 3));
+                return;
+            }
+            shownFrozen = frozen;
+            if (!frost) frost = NewFrost();
+            if (frostIn != null) StopCoroutine(frostIn);
+            frostIn = null;
+            if (frozen)
+            {
+                frost.gameObject.SetActive(true);
+                frostIn = StartCoroutine(FormFrost());
+            }
+            else
+            {
+                frost.gameObject.SetActive(false);
+                if (isActiveAndEnabled) StartCoroutine(Shatter());
+            }
+        }
+
+        /// <summary>Removes the frost at once, without shattering, for a new level.</summary>
+        void ClearFrost()
+        {
+            if (frostIn != null) StopCoroutine(frostIn);
+            frostIn = null;
+            shownFrozen = false;
+            if (frost) frost.gameObject.SetActive(false);
+        }
+
+        /// <summary>The button shrinks and springs back, when a booster is pressed.</summary>
+        public void Punch(Button button)
+        {
+            if (button.interactable && isActiveAndEnabled) StartCoroutine(Tween.Pop(button.transform, 0.85f, 0.25f));
+        }
+
+        static Color FrostAlpha(float a) => new Color(FrostColor.r, FrostColor.g, FrostColor.b, a);
+
+        Image NewFrost()
+        {
+            var image = new GameObject("Frost", typeof(RectTransform)).AddComponent<Image>();
+            image.transform.SetParent(timeFace.transform, false);
+            var rect = image.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            image.sprite = Shapes.Frost;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 0.55f; // corners as round as the card's
+            image.raycastTarget = false;
+            image.gameObject.SetActive(false);
+            return image;
+        }
+
+        IEnumerator FormFrost()
+        {
+            StartCoroutine(Tween.Pop(frost.transform, 1.15f, 0.3f));
+            for (float t = 0; t < FrostIn; t += Time.deltaTime)
+            {
+                frost.color = FrostAlpha(t / FrostIn);
+                yield return null;
+            }
+            frost.color = FrostAlpha(1);
+            frostIn = null;
+        }
+
+        /// <summary>Ice pieces fly off the card, fall and fade.</summary>
+        IEnumerator Shatter()
+        {
+            RectTransform card = timeFace.rectTransform;
+            Vector2 size = card.rect.size;
+            var pieces = new Image[Shards];
+            var speed = new Vector2[Shards];
+            var spin = new float[Shards];
+            for (int i = 0; i < Shards; i++)
+            {
+                var piece = new GameObject("Shard", typeof(RectTransform)).AddComponent<Image>();
+                piece.transform.SetParent(card, false);
+                piece.sprite = Shapes.Triangle;
+                piece.raycastTarget = false;
+                piece.color = FrostAlpha(0.95f);
+                float side = UnityEngine.Random.Range(0.14f, 0.24f) * size.y;
+                piece.rectTransform.sizeDelta = new Vector2(side, side * UnityEngine.Random.Range(0.5f, 0.9f));
+                // Spread around the card's edge, flying outward.
+                float angle = (i + UnityEngine.Random.Range(-0.3f, 0.3f)) * 2 * Mathf.PI / Shards;
+                var dir = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                piece.rectTransform.anchoredPosition = Vector2.Scale(dir, size * 0.42f);
+                piece.rectTransform.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(0f, 360f));
+                speed[i] = dir * UnityEngine.Random.Range(1.2f, 2f) * size.y + Vector2.up * 0.8f * size.y;
+                spin[i] = UnityEngine.Random.Range(-540f, 540f);
+                pieces[i] = piece;
+            }
+            for (float t = 0; t < ShatterSeconds; t += Time.deltaTime)
+            {
+                float fade = 1 - t / ShatterSeconds;
+                for (int i = 0; i < Shards; i++)
+                {
+                    speed[i] += Vector2.down * 6 * size.y * Time.deltaTime;
+                    pieces[i].rectTransform.anchoredPosition += speed[i] * Time.deltaTime;
+                    pieces[i].rectTransform.Rotate(0, 0, spin[i] * Time.deltaTime);
+                    pieces[i].color = FrostAlpha(0.95f * fade);
+                }
+                yield return null;
+            }
+            foreach (Image piece in pieces) Destroy(piece.gameObject);
         }
 
         void PunchLostHearts(int heartsLeft)
@@ -197,10 +309,9 @@ namespace ArrowOut.Game
             (frozen || freezesLeft > 0 ? freezeColor : boosterEmptyColor).Paint(freezeButton);
         }
 
-        /// <param name="rewardGold">Gold just earned, shown on its own line; 0 hides the line.</param>
         /// <param name="menuText">Text on the menu button; null shows the usual "Menu".</param>
         public void ShowOverlay(OverlayKind kind, string titleText, string messageText, string actionText,
-            UnityAction action, UnityAction openMenu, int rewardGold = 0, string menuText = null)
+            UnityAction action, UnityAction openMenu, string menuText = null)
         {
             OverlayLook look = LookOf(kind);
             look.color.Paint(cardFace, cardEdge);
@@ -208,12 +319,7 @@ namespace ArrowOut.Game
             overlayIcon.color = look.color.face;
             bool paused = kind == OverlayKind.Paused;
             settingsButton.gameObject.SetActive(paused);
-            bool rewarded = rewardGold > 0;
-            reward.SetActive(rewarded);
-            rewardAmount.text = GameText.Get(GameText.WinReward, rewardGold);
-            float extra = rewarded ? rewardHeight : 0;
-            overlayButtons.anchoredPosition = new Vector2(0, -extra);
-            card.sizeDelta = new Vector2(card.sizeDelta.x, (paused ? cardHeightWithSettings : cardHeight) + extra);
+            card.sizeDelta = new Vector2(card.sizeDelta.x, paused ? cardHeightWithSettings : cardHeight);
 
             title.text = titleText;
             message.text = messageText;
@@ -225,14 +331,12 @@ namespace ArrowOut.Game
             menuButton.onClick.AddListener(openMenu);
             overlay.SetActive(true);
             StartCoroutine(Tween.Pop(card, 0.8f, 0.35f));
-            if (rewarded) StartCoroutine(Tween.Pop(reward.transform, 0.3f, 0.5f));
         }
 
         OverlayLook LookOf(OverlayKind kind)
         {
             switch (kind)
             {
-                case OverlayKind.Won: return wonLook;
                 case OverlayKind.OutOfHearts: return outOfHeartsLook;
                 case OverlayKind.OutOfTime: return outOfTimeLook;
                 case OverlayKind.Exit: return exitLook;

@@ -29,6 +29,8 @@ namespace ArrowOut.Game
         [SerializeField] SettingsPanel settings;
         [Tooltip("Shop: dùng vàng mua booster")]
         [SerializeField] ShopPanel shop;
+        [Tooltip("Bảng chiến thắng: dải băng số màn, lời khen, vàng thưởng, nút Tiếp tục")]
+        [SerializeField] WinPanel winPanel;
 
         List<LevelFile> levels;
         int levelIndex;
@@ -43,6 +45,8 @@ namespace ArrowOut.Game
         float lastEscape;
         LevelData testLevel; // level being play-tested from the level editor; null in normal play
         int reward;          // gold earned by the last win, shown on the win panel
+        int startHearts;     // hearts the level started with, to rate the win
+        string levelTitle;   // shown on the win panel ribbon
 
         /// <summary>Null while on the level select screen.</summary>
         internal GameSession Session { get; private set; }
@@ -50,6 +54,7 @@ namespace ArrowOut.Game
         internal LevelMenu Menu => menu;
         internal SettingsPanel SettingsPanel => settings;
         internal ShopPanel Shop => shop;
+        internal WinPanel WinPanel => winPanel;
         internal Camera Camera => cam;
         internal BoardView BoardView => boardView;
         internal GuideHand Guide => guide;
@@ -156,6 +161,7 @@ namespace ArrowOut.Game
             testLevel = null;
             if (boardView) Destroy(boardView.gameObject);
             Hud.HideOverlay();
+            winPanel.Hide();
             Menu.Show(levels, StartLevel);
         }
 
@@ -203,6 +209,9 @@ namespace ArrowOut.Game
 
             Menu.Hide();
             Hud.HideOverlay();
+            winPanel.Hide();
+            startHearts = data.hearts;
+            levelTitle = title;
             Hud.SetLevel(title, data.hearts, data.tip);
             RefreshHud();
             StartCoroutine(Play());
@@ -243,16 +252,18 @@ namespace ArrowOut.Game
         {
             Sfx.Play(Sfx.Win);
             Confetti.Burst(cam, boardView.transform);
-            string message = GameText.Get(GameText.WinMessage, Mathf.CeilToInt(Session.TimeLeft), Session.HeartsLeft);
+            string rating = GameText.Get(RatingFor(startHearts - Session.HeartsLeft));
             if (testLevel != null)
-                Hud.ShowOverlay(OverlayKind.Won, GameText.Get(GameText.WinTitle), message, GameText.Get(GameText.Replay), StartTestLevel, ShowMenu);
+                winPanel.Show(levelTitle, rating, 0, GameText.Get(GameText.Replay), StartTestLevel, ShowMenu);
             else if (levelIndex + 1 < levels.Count)
-                Hud.ShowOverlay(OverlayKind.Won, GameText.Get(GameText.WinTitle), message, GameText.Get(GameText.Next), () => StartLevel(levelIndex + 1),
-                    ShowMenu, reward);
+                winPanel.Show(levelTitle, rating, reward, GameText.Get(GameText.Continue), () => StartLevel(levelIndex + 1), ShowMenu);
             else
-                Hud.ShowOverlay(OverlayKind.Won, GameText.Get(GameText.WinAllCleared), message, GameText.Get(GameText.Replay), () => StartLevel(levelIndex),
-                    ShowMenu, reward);
+                winPanel.Show(levelTitle, GameText.Get(GameText.WinAllCleared), reward, GameText.Get(GameText.Replay), () => StartLevel(levelIndex), ShowMenu);
         }
+
+        /// <summary>Praise for the win: no heart lost is perfect, one lost is great, more is good.</summary>
+        internal static string RatingFor(int heartsLost) =>
+            heartsLost <= 0 ? GameText.WinPerfect : heartsLost == 1 ? GameText.WinGreat : GameText.WinGood;
 
         void ShowLoss()
         {
@@ -287,7 +298,7 @@ namespace ArrowOut.Game
             if (settings.Visible) settings.Hide();
             else if (shop.Visible) shop.Hide();
             else if (Session == null) Application.Quit();
-            else if (Hud.OverlayVisible) ShowMenu();
+            else if (Hud.OverlayVisible || winPanel.Visible) ShowMenu();
             else Pause();
         }
 
@@ -300,6 +311,7 @@ namespace ArrowOut.Game
 
         void ShowHint()
         {
+            Hud.Punch(Hud.HintButton);
             Arrow arrow = Session.UseHint();
             if (arrow == null)
             {
@@ -312,6 +324,7 @@ namespace ArrowOut.Game
 
         void FreezeClock()
         {
+            Hud.Punch(Hud.FreezeButton);
             if (Session.UseFreeze(GameConfig.Current.freezeSeconds)) Sfx.Play(Sfx.Freeze);
             else if (Session.State == GameState.Playing && Session.FreezesLeft == 0 && !Session.IsFrozen) OpenShop();
         }

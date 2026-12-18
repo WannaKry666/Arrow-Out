@@ -18,6 +18,9 @@
 | Vàng và shop | Claude Code, Unity CLI | Ví vàng, thưởng theo màn, shop booster ở menu và trong màn | Chốt chỉ thưởng ở lần thắng đầu, bán lẻ và bán gói rẻ hơn |
 | README, bảng này, chỉnh HUD | Claude Code, Unity CLI | Soạn nháp README và bảng, đo số liệu độ khó từ file màn; hạ hàng nút trên cùng | _(người làm bài tự điền sau khi đọc lại)_ |
 | Icon và nền màn chơi | Meshy (nano-banana-2), Claude Code | Viết prompt, tạo 13 ảnh 3D, tự chọn, chuyển thang xám để Unity vẫn tô màu; chạy lại 176 test, chụp 8 màn hình ở 3 tỉ lệ | _(người làm bài tự điền: xem icon mới trong game có hợp không)_ |
+| Đổi icon shop | Meshy (nano-banana-pro), Claude Code, Unity CLI | Tạo icon gian hàng mái sọc có màu, cắt về 160×160, bỏ màu tô trên nút Shop | _(người làm bài tự điền)_ |
+| Bảng chiến thắng mới | Meshy (nano-banana-2), Claude Code, Unity CLI, Pillow | Lên plan theo ảnh mẫu, tạo 5 hình (khung, dải băng, nút X, nút xanh, đống xu), dựng prefab `WinPanel`, lời khen theo số tim, sửa test | Gửi ảnh mẫu; chọn dùng Meshy, lời khen đổi theo tim, ẩn phần thưởng khi không được vàng, bỏ dòng giây và tim |
+| Bàn tay hướng dẫn | Meshy (nano-banana-2), Claude Code, Unity CLI, Pillow | Tạo ảnh găng tay trắng, đặt pivot ở đầu ngón trỏ, thay hình bàn tay vẽ bằng code | Báo hình bàn tay bị lỗi; chọn dùng Meshy, kiểu găng tay trắng, model nano-banana-2 |
 
 ## Nhật ký chi tiết
 
@@ -393,4 +396,67 @@ Mỗi lần dùng AI thêm một mục, mới nhất ở cuối. Phần "Ngườ
 - **AI tự đề xuất, không có trong yêu cầu:** cách chuyển thang xám để giữ màu tô; giữ đồng hồ cũ; làm dịu nền; sửa test theo màn thay vì sửa màn theo test.
 - **AI đã kiểm tra:** 176/176 test EditMode và PlayMode đạt; console không lỗi; chụp menu, màn 1, màn 5, tạm dừng, thắng, thua, shop, Cài đặt ở 9:16, 9:20 và 3:4. Không có chữ hay nút chồng nhau, tràn mép; bảng không chạm thẻ gợi ý hay nút booster.
 - **Chưa kiểm tra:** người thật xem icon mới trên điện thoại; bản build mới.
+- **Người kiểm tra / sửa:** _(chưa điền)_
+
+## 29. Đổi icon shop (18/12/2026)
+
+- **Công cụ:** Claude Code, model Claude Opus 5.5; Meshy text-to-image, model `nano-banana-pro` (9 credit); Unity CLI; Pillow
+- **Yêu cầu đã đưa:** "đổi cho tôi icon shop". Khi được hỏi: hình gian hàng có mái che, có màu nổi bật, dùng `nano-banana-pro`.
+- **Prompt:** "Game UI icon of a small market stall shop: a striped awning in bright red and white on top, a warm orange-yellow wooden counter below, chunky 3D toy made of glossy plastic, soft studio lighting with gentle shading, rounded bevelled edges, simple bold silhouette readable at small size, single object, centered, front view, no text, no people, plain solid dark navy background", tỉ lệ 1:1, bật xóa nền.
+- **AI đã làm:**
+  - Ghi đè `Assets/_Game/Art/UI/icon_shop.png` (cắt sát hình, thu về 160×160, giữ `.meta` nên GUID không đổi).
+  - `Prefabs/UI/LevelMenu.prefab`: màu tô của icon trên nút Shop đổi từ xanh mực sang trắng để icon giữ màu thật.
+  - Theo yêu cầu tiếp "nền trùng màu với cài đặt": nền nút Shop đổi từ vàng sang xanh, lấy màu đo trên nút Cài đặt (mặt nút 70,144,216; đế 23,78,159).
+- **AI đã kiểm tra:** chụp menu trong Play Mode, icon hiện rõ trên nút Shop vàng; console không lỗi.
+- **Người kiểm tra / sửa:** _(chưa điền)_
+
+## 30. Bảng chiến thắng theo ảnh mẫu (18/12/2026)
+
+- **Công cụ:** Claude Code, model Claude Opus 5.5; Meshy text-to-image, model `nano-banana-2` (5 ảnh, 30 credit); Unity CLI; Pillow
+- **Yêu cầu đã đưa:** "plan chỉnh ui khi chiến thắng giống ảnh tôi gửi" kèm ảnh bảng thắng mẫu (dải băng "Level 6", "Perfect!", "Rewards:", đống xu 20, nút Continue xanh lá, nút X đỏ). Khi được hỏi: tạo hình bằng Meshy; lời khen đổi theo số tim; màn đã thắng thì ẩn phần thưởng; bỏ dòng "Còn x giây và y tim". Rồi "Bắt đầu làm".
+- **Prompt (chung phong cách):** "Mobile casual puzzle game UI asset: ... Glossy rounded 3D plastic cartoon style, soft lighting, straight front view, no text, clean isolated", bật xóa nền. Năm hình: khung vuông xanh viền dày có đinh tán, dải băng cam có đuôi hai bên, nút tròn đỏ dấu X trắng, nút dài xanh lá không chữ, đống đồng xu vàng có ngôi sao.
+- **AI đã làm:**
+  - `Docs/WIN-PANEL-PLAN.md` (mới): plan và các lựa chọn đã chốt.
+  - Pillow: cắt sát hình, bỏ điểm nhiễu ở nền, thu nhỏ. Khung: xóa đinh tán giữa các cạnh, làm phẳng dải cạnh và phần giữa để kéo giãn 9-slice không bị vệt. Thêm 5 file `Art/UI/win_frame`, `win_ribbon`, `win_close`, `button_green`, `win_coins` (khung, dải băng, nút xanh cắt 9-slice).
+  - `Scripts/Game/WinPanel.cs` (mới) và `Prefabs/UI/WinPanel.prefab` (dựng bằng script `AgentScripts/BuildWinPanel.cs`): dải băng tên màn, lời khen, "Phần thưởng:", đống xu với số vàng đếm từ 0, nút "Tiếp tục", nút X về Menu. Khung nảy lên, dải băng rơi xuống, đống xu nảy. Không được vàng thì ẩn phần thưởng và khung ngắn lại.
+  - `GameController.cs`: gọi `WinPanel` khi thắng; lời khen: không mất tim "Hoàn hảo!", mất 1 "Tuyệt vời!", hơn nữa "Tốt lắm!"; màn cuối "Phá đảo!" và nút "Chơi lại"; nút Back của Android trên bảng thắng về Menu.
+  - `Hud.cs`, `Hud.prefab`: bảng thông báo chung chỉ còn cho thua, tạm dừng, thoát; bỏ dòng vàng thưởng cũ.
+  - `vi.txt`, `GameText.cs`: thêm `win.perfect`, `win.great`, `win.good`, `win.rewards`, `button.continue`; bỏ `win.title`, `win.message`, `button.next`; số vàng hiện "20" thay vì "+20" như ảnh mẫu.
+  - `GameSceneTests.cs`: các test thắng chuyển sang `WinPanel`, thêm kiểm tra lời khen và ảnh chụp bảng thắng không có vàng.
+- **Sửa lần 2:** "đang bị sáng quá so với màu game", "nhìn màu sắc của game đối chiếu lại". AI đọc màu trong các prefab (nút xanh dương #2F6FED/#1E4DB0, nút Mua xanh lá #2FA36B/#1F7A4E, cam #F08A2E/#B9631A, đỏ #E5484D/#AE2D33, chữ #24304F) rồi dùng Pillow ánh xạ độ sáng của khung, dải băng, nút xanh, nút X sang đúng các màu này, giữ khối 3D. Đống xu giữ nguyên vì đã gần độ sáng `icon_coin`. Viền chữ đổi sang #24304F, cam sẫm và xanh lá sẫm. Sửa thêm: 5 hình Meshy có alpha 247–254 nên thấy mờ bảng chơi phía sau, đã đặt lại thành đục hẳn.
+- **Sửa lần 3:** "màu đang bị nhạt, làm lại cho nó tươi hơn giống các game hybrid casual". AI gửi ảnh so sánh 3 mức tươi; người làm bài chọn mức A (độ đậm màu ×1,35, tương phản ×1,08, sáng ×1,04) cho khung, dải băng, nút X, đống xu, và đổi nút Tiếp tục sang xanh chuối (chọn trong 3 màu xanh: lá cỏ, chuối, ngọc). Viền chữ trên nút đổi sang xanh chuối sẫm #2F6E0C.
+- **AI tự đề xuất, không có trong yêu cầu:** tách bảng thắng thành prefab riêng; nút X về Menu; màn cuối vẫn hiện "Phá đảo!"; bỏ dấu "+" trước số vàng.
+- **AI đã kiểm tra:** biên dịch sạch; 22/22 test PlayMode `GameSceneTests` đạt; console không lỗi; chụp bảng thắng có vàng (9:16, 9:20) và không vàng (9:20).
+- **Chưa kiểm tra:** test EditMode (không đổi code lõi); xem trên điện thoại thật.
+- **Người kiểm tra / sửa:** _(chưa điền)_
+
+## 31. Thay hình bàn tay hướng dẫn (18/12/2026)
+
+- **Công cụ:** Claude Code, model Claude Opus 5.5; Meshy text-to-image, model `nano-banana-2` (2 ảnh, 12 credit); Unity CLI; Pillow
+- **Yêu cầu đã đưa:** "phần bàn tay chỉ ở màn hướng dẫn bị lỗi", rồi "hình ảnh phần bàn tay bị lỗi". Khi được hỏi: tạo ảnh bằng Meshy, kiểu găng tay trắng, model `nano-banana-2`.
+- **Nguyên nhân:** bàn tay cũ vẽ bằng code, ghép từ 4 khối tròn nên ngón cái thành một cục méo, lòng bàn tay lồi lõm.
+- **Prompt:** "Mobile casual puzzle game tutorial pointer: a cartoon white glove hand with the index finger pointing straight up, other fingers curled into the palm, thumb tucked on the side, thick dark navy outline, glossy rounded 3D plastic cartoon style, soft lighting with gentle light-grey shading, simple bold silhouette readable at small size, single object, centered, straight front view, no wrist cuff details, no text, clean isolated on plain solid light blue background", tỉ lệ 1:1, bật xóa nền.
+- **AI đã làm:**
+  - Pillow: cắt sát hình, đặt phần thân đục hẳn, thu về 165×256. Thêm `Art/UI/guide_hand.png`, nhập dạng Sprite với pivot ở đầu ngón trỏ.
+  - `GameConfig.cs`, `GameConfig.asset`: thêm `guideHand` (ảnh bàn tay) và `guideHandHeight` (cao 1,6 ô).
+  - `Effects.cs`: `GuideHand` dùng ảnh mới, nghiêng 20°, nhấp nhô dọc theo ngón trỏ. `Shapes.cs`: bỏ code vẽ bàn tay cũ.
+- **Sửa lần 2:** "bàn tay lật úp", "ý tôi là lòng bàn tay úp vào trong phong cách đơn giản giống game casual". Ảnh đầu nhìn thấy lòng bàn tay (ngón cái vắt ngang các ngón gập). Tạo lại với prompt nhìn từ mu bàn tay: "Simple casual mobile game tutorial pointer icon: a cartoon white glove hand seen from the BACK of the hand (palm facing away from the viewer, toward the screen), index finger pointing straight up, the other three fingers folded down showing only their rounded knuckles, thumb tucked behind on the side, small simple cuff at the wrist, smooth clean flat cartoon shading with one soft shadow tone, thick dark navy outline, ...". Chế độ xóa nền của Meshy làm phần trắng bên trong gần như trong suốt; Pillow tô lại phần bên trong viền cho đục và tô viền ngoài cùng màu xanh đậm để không có quầng trắng. Ghi đè `guide_hand.png`, giữ `.meta`.
+- **AI đã kiểm tra:** biên dịch sạch; console không lỗi; test PlayMode `Guide_PointsAtRightArrows_ThenLeaves` đạt; chụp màn 1 ở 9:20, ngón trỏ chỉ đúng mũi tên cam (cả hai bản ảnh).
+- **Chưa kiểm tra:** xem trên điện thoại thật.
+- **Người kiểm tra / sửa:** _(chưa điền)_
+
+## 32. Hiệu ứng booster (18/12/2026)
+
+- **Công cụ:** Claude Code, model Claude Opus 5.5; Unity CLI; Pillow (phóng to ảnh chụp để xem)
+- **Yêu cầu đã đưa:** "plan hiệu ứng cho booster, tôi thấy hiệu ứng hint quá rõ ràng". Khi được hỏi: Gợi ý dùng vệt sáng chạy dọc, màu vàng nhạt; Dừng giờ thì đóng băng đồng hồ, hình băng vẽ bằng code; nút booster nảy khi bấm. Rồi "Duyệt, làm luôn".
+- **AI đã làm:**
+  - `Docs/BOOSTER-FX-PLAN.md` (mới): plan và các lựa chọn đã chốt.
+  - `ArrowView.cs`: bỏ viền vàng dày quanh mũi tên được gợi ý. Thay bằng vệt sáng vàng nhạt nằm trong thân, chạy từ đuôi ra đầu theo đường bay (tự rẽ theo khúc), đầu mũi tên lóe nhẹ khi vệt chạy tới, nghỉ rồi chạy lại. Vệt dùng màu đặc pha với màu mũi tên để chỗ rẽ không bị đốm sáng.
+  - `GameConfig.cs`: thêm `hintShineLength`, `hintShineSpeed`, `hintShinePause`, `hintShineAlpha`. `Palette.cs`: màu gợi ý đổi sang vàng nhạt #FFE58A. `BoardView.cs`: bỏ layer `Glow` không còn dùng.
+  - `Shapes.cs`: thêm sprite `Frost` (9-slice, mép băng mờ dần vào giữa, tinh thể sáu cánh ở bốn góc).
+  - `Hud.cs`: khi dừng giờ, lớp băng hiện ra và nảy trên thẻ đồng hồ, "thở" nhẹ khi đang dừng; hết giờ dừng thì 6 mảnh băng văng ra, rơi và mờ đi. Vào màn mới thì xóa băng ngay. Thêm `Punch` cho nút nảy.
+  - `GameController.cs`: nút Gợi ý và Dừng giờ nảy khi bấm (cả lúc hết lượt và mở shop).
+- **Sửa lần 2:** "khi dùng hint phần đầu mũi tên được gợi ý sẽ có 1 đường thẳng chỉ hướng nó đi". Khi được hỏi: nét liền, chạy tới mép bảng, cùng màu mũi tên. `ArrowView.cs`: thêm nét mảnh (40% độ dày thân), màu mũi tên pha trắng 35%, nằm dưới mũi tên, từ đầu mũi tên theo đường thoát; ẩn khi mũi tên bay đi. Theo yêu cầu tiếp "đường kẻ chạy hết màn hình game": kéo dài nét ra khỏi màn hình thay vì dừng ở mép bảng. Kiểm tra: biên dịch sạch, test `HintButton_LightsFreeArrow_UntilItLeaves` đạt, xem ảnh chụp màn 1.
+- **AI đã kiểm tra:** biên dịch sạch; console không lỗi; 3 test PlayMode `HintButton_LightsFreeArrow_UntilItLeaves`, `FreezeButton_StopsClock_LocksItself_ThenClockRunsAgain`, `EmptyBooster_OpensShop_AndTheClockWaits` đạt; xem ảnh chụp lúc có gợi ý và lúc đang dừng giờ, chỉnh 2 lần cho góc băng khớp góc thẻ và tinh thể không đè chữ.
+- **Chưa kiểm tra:** hoạt cảnh băng vỡ và nút nảy chỉ chạy qua test, chưa xem bằng mắt; xem trên điện thoại thật.
 - **Người kiểm tra / sửa:** _(chưa điền)_

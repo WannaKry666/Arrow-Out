@@ -42,6 +42,10 @@ namespace ArrowOut.Game
         [Tooltip("Số Gợi ý người chơi mới có sẵn. Sau đó booster là kho riêng của người chơi, màn nào cũng dùng được"), Min(0)]
         public int startHints = 3;
         [Tooltip("Số Dừng giờ người chơi mới có sẵn"), Min(0)] public int startFreezes = 3;
+        [Tooltip("Gợi ý: độ dài vệt sáng chạy dọc mũi tên, tính bằng ô"), Range(0.2f, 3)] public float hintShineLength = 0.8f;
+        [Tooltip("Gợi ý: tốc độ vệt sáng, ô mỗi giây"), Min(0.5f)] public float hintShineSpeed = 4;
+        [Tooltip("Gợi ý: nghỉ bao lâu giữa hai lượt vệt sáng, giây"), Min(0)] public float hintShinePause = 0.6f;
+        [Tooltip("Gợi ý: độ đậm của vệt sáng (0 lẫn vào màu mũi tên, 1 vàng hẳn)"), Range(0.1f, 1)] public float hintShineAlpha = 0.75f;
 
         [Header("Gold & Shop")]
         [Tooltip("Số vàng người chơi mới có sẵn"), Min(0)] public int startGold = 0;
@@ -54,6 +58,11 @@ namespace ArrowOut.Game
             new ShopOffer(Booster.Freeze, 1, 25),
             new ShopOffer(Booster.Freeze, 5, 100),
         };
+
+        [Header("Guide")]
+        [Tooltip("Ảnh bàn tay chỉ mũi tên ở màn hướng dẫn. Điểm pivot của ảnh là đầu ngón trỏ")]
+        public Sprite guideHand;
+        [Tooltip("Chiều cao bàn tay hướng dẫn, tính bằng ô"), Min(0.2f)] public float guideHandHeight = 1.6f;
 
         [Header("Pacing")]
         [Tooltip("Gỡ liên tiếp trong khoảng này thì âm cao dần, giây"), Min(0)] public float comboSeconds = 1.2f;

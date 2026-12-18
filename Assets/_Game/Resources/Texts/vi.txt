@@ -4,10 +4,12 @@
 level.title = Màn {0}
 level.playTest = Chơi thử: {0}
 
-win.title = Chiến thắng!
+win.perfect = Hoàn hảo!
+win.great = Tuyệt vời!
+win.good = Tốt lắm!
 win.allCleared = Phá đảo!
-win.message = Còn {0} giây và {1} tim
-win.reward = +{0}
+win.rewards = Phần thưởng:
+win.reward = {0}
 
 lose.outOfTime.title = Hết giờ!
 lose.outOfTime.message = Còn {0} mũi tên
@@ -21,7 +23,7 @@ exit.title = Thoát màn?
 exit.message = Lượt chơi này sẽ không được lưu
 
 button.replay = Chơi lại
-button.next = Màn tiếp
+button.continue = Tiếp tục
 button.resume = Chơi tiếp
 button.menu = Menu
 button.exit = Thoát

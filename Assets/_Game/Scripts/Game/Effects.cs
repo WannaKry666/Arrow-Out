@@ -7,20 +7,19 @@ namespace ArrowOut.Game
     /// <summary>Hand pointing at the arrow to tap, used for levels with "guide": true.</summary>
     sealed class GuideHand : MonoBehaviour
     {
-        const float Size = 1.5f;
-
         Vector3 target;
 
         public Vector3 Target => target;
 
         public static GuideHand Create(Transform parent)
         {
+            GameConfig config = GameConfig.Current;
             var hand = new GameObject("GuideHand").AddComponent<GuideHand>();
             hand.transform.SetParent(parent, false);
-            hand.transform.localScale = Vector3.one * Size;
-            hand.transform.localRotation = Quaternion.Euler(0, 0, 25);
-            Shapes.NewSprite("Outline", hand.transform, Shapes.HandOutline, Palette.Ink, Layers.Guide);
-            Shapes.NewSprite("Fill", hand.transform, Shapes.Hand, Color.white, Layers.Guide + 1);
+            // The sprite's pivot is the fingertip, so the hand's position is where it points.
+            SpriteRenderer image = Shapes.NewSprite("Image", hand.transform, config.guideHand, Color.white, Layers.Guide);
+            hand.transform.localScale = Vector3.one * (config.guideHandHeight / image.sprite.bounds.size.y);
+            hand.transform.localRotation = Quaternion.Euler(0, 0, 20);
             return hand;
         }
 
@@ -32,10 +31,10 @@ namespace ArrowOut.Game
 
         void LateUpdate()
         {
-            // Bob along the finger so the fingertip lands right on the target.
-            float lift = 0.18f * (0.5f + 0.5f * Mathf.Sin(Time.time * 6));
+            // Bob along the finger, touching the target at the bottom of each bob.
+            float lift = 0.25f * (0.5f + 0.5f * Mathf.Sin(Time.time * 6));
             Vector3 finger = transform.localRotation * Vector3.up;
-            transform.localPosition = target - finger * (Shapes.HandTip * Size + lift);
+            transform.localPosition = target - finger * lift;
         }
     }
 

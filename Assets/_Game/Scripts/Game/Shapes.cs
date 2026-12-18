@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace ArrowOut.Game
 {
-    /// <summary>Board visuals drawn in code. The UI uses image files in Art/UI.</summary>
+    /// <summary>Board visuals drawn in code, plus the frost on the timer. The rest of the UI uses image files in Art/UI.</summary>
     static class Shapes
     {
         const int Size = 128;
 
-        static Sprite circle, rounded, triangle, hand, handOutline;
+        static Sprite circle, rounded, triangle, frost;
         static Material flatMaterial;
 
         public static Sprite Circle => circle ? circle : circle = Draw(p => 1 - p.magnitude, 0);
@@ -25,22 +25,29 @@ namespace ArrowOut.Game
         public static Sprite Triangle => triangle ? triangle : triangle = Draw(p =>
             Mathf.Min(p.x + 1, (1 - p.x) * 0.447f - Mathf.Abs(p.y) * 0.894f), 0);
 
-        /// <summary>Distance from the hand shape center to the index fingertip, for a shape 1 unit wide.</summary>
-        public const float HandTip = 0.42f;
-
-        /// <summary>Hand pointing up.</summary>
-        public static Sprite Hand => hand ? hand : hand = Draw(HandShape, 0);
-
-        public static Sprite HandOutline => handOutline ? handOutline : handOutline = Draw(p => HandShape(p) + 0.07f, 0);
-
-        static float HandShape(Vector2 p)
+        /// <summary>
+        /// Frost for a rounded card, 9-slice scalable: icy edges fading toward a clear middle, a small ice crystal in each corner.
+        /// </summary>
+        public static Sprite Frost => frost ? frost : frost = Draw(p =>
         {
-            float finger = Capsule(p, new Vector2(-0.05f, 0.7f), new Vector2(-0.05f, -0.2f), 0.14f);
-            float thumb = Capsule(p, new Vector2(-0.5f, -0.05f), new Vector2(-0.2f, -0.45f), 0.13f);
-            float knuckles = Capsule(p, new Vector2(0.18f, 0.02f), new Vector2(0.4f, -0.04f), 0.15f);
-            float palm = Capsule(p, new Vector2(0.06f, -0.3f), new Vector2(0.12f, -0.5f), 0.38f);
-            return Mathf.Max(Mathf.Max(finger, thumb), Mathf.Max(knuckles, palm));
-        }
+            const float r = 0.5f, band = 0.3f, opacity = 0.9f;
+            var q = new Vector2(Mathf.Max(Mathf.Abs(p.x) - (1 - r), 0), Mathf.Max(Mathf.Abs(p.y) - (1 - r), 0));
+            float inside = r - q.magnitude; // distance in from the rounded edge
+            if (inside <= 0) return inside;
+            float ice = opacity * Mathf.Pow(Mathf.Clamp01(1 - inside / band), 1.6f);
+            // Six-armed crystal in the corner.
+            var c = new Vector2(Mathf.Sign(p.x), Mathf.Sign(p.y)) * 0.7f;
+            float crystal = -1;
+            for (int i = 0; i < 3; i++)
+            {
+                float a = i * Mathf.PI / 3;
+                var arm = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.1f;
+                crystal = Mathf.Max(crystal, Capsule(p, c - arm, c + arm, 0.02f));
+            }
+            float alpha = Mathf.Max(ice, Mathf.Clamp01(crystal * Size / 2) * 0.95f);
+            // Draw turns the value back into alpha; the edge stays smooth.
+            return Mathf.Min(alpha, Mathf.Clamp01(inside * Size / 2)) * 2f / Size;
+        }, 36);
 
         static float Capsule(Vector2 p, Vector2 a, Vector2 b, float radius)
         {

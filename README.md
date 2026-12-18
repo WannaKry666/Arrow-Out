@@ -61,7 +61,7 @@ Cho 5-10 người chơi thử bản web hoặc điện thoại, ghi lại màn n
 - Font **Baloo 2** (SemiBold, ExtraBold), giấy phép SIL Open Font License, từ Google Fonts.
 - Nhạc nền và âm `click`, `blocked`, `win`, `lose`: lấy từ dự án cá nhân trước đó (Nut Away). _(ghi rõ nguồn gốc gốc nếu các file này lấy từ nơi khác)_
 - Âm `escape`, `hint`, `tick`, `freeze`, `buy`: tổng hợp bằng script Python.
-- **Tạo bằng Meshy** (meshy.ai, text-to-image, model `nano-banana-2`): AI viết prompt, tự chọn ảnh, rồi xử lý bằng Pillow (cắt, chuyển thang xám để Unity tô màu, thu về 160×160). Gồm các icon `icon_back`, `icon_gear`, `icon_pause`, `icon_shop`, `icon_close`, `icon_music`, `icon_sound`, `heart`, `icon_heart_broken`, `icon_snow`, `icon_coin` và nền màn chơi `background.png`. Prompt và cách chọn ghi trong [Docs/AI-LOG.md](Docs/AI-LOG.md).
+- **Tạo bằng Meshy** (meshy.ai, text-to-image, model `nano-banana-2`): AI viết prompt, tự chọn ảnh, rồi xử lý bằng Pillow (cắt, chuyển thang xám để Unity tô màu, thu về 160×160). Gồm các icon `icon_back`, `icon_gear`, `icon_pause`, `icon_shop`, `icon_close`, `icon_music`, `icon_sound`, `heart`, `icon_heart_broken`, `icon_snow`, `icon_coin` nền màn chơi `background.png` và bàn tay hướng dẫn `guide_hand.png` (găng tay trắng, giữ màu thật, pivot ở đầu ngón trỏ). Prompt và cách chọn ghi trong [Docs/AI-LOG.md](Docs/AI-LOG.md).
 - **Vẽ bằng script Python (Pillow):** `icon_clock` (bản Meshy không đọc được kim khi tô màu), `icon_trophy`, `icon_bulb` (chưa tạo lại bằng Meshy), khung nút `card`, `circle`, `shadow_soft`, `logo_arrow`.
 - Robot, hũ mũi tên, nút Chơi, nút Cài đặt và nền menu: _(ghi nguồn: công cụ hoặc trang đã dùng)_
 - Không lấy code hay tài nguyên của game gốc.

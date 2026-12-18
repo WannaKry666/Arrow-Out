@@ -13,9 +13,11 @@ namespace ArrowOut.Game
 
         public const string LevelTitle = "level.title";
         public const string LevelPlayTest = "level.playTest";
-        public const string WinTitle = "win.title";
         public const string WinAllCleared = "win.allCleared";
-        public const string WinMessage = "win.message";
+        public const string WinPerfect = "win.perfect";
+        public const string WinGreat = "win.great";
+        public const string WinGood = "win.good";
+        public const string WinRewards = "win.rewards";
         public const string OutOfTimeTitle = "lose.outOfTime.title";
         public const string OutOfTimeMessage = "lose.outOfTime.message";
         public const string OutOfHeartsTitle = "lose.outOfHearts.title";
@@ -25,7 +27,7 @@ namespace ArrowOut.Game
         public const string ExitTitle = "exit.title";
         public const string ExitMessage = "exit.message";
         public const string Replay = "button.replay";
-        public const string Next = "button.next";
+        public const string Continue = "button.continue";
         public const string Resume = "button.resume";
         public const string Menu = "button.menu";
         public const string Exit = "button.exit";

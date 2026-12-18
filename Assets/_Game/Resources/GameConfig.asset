@@ -41,6 +41,10 @@ MonoBehaviour:
   freezeSeconds: 10
   startHints: 3
   startFreezes: 3
+  hintShineLength: 0.8
+  hintShineSpeed: 4
+  hintShinePause: 0.6
+  hintShineAlpha: 0.75
   startGold: 0
   defaultLevelGold: 20
   shopOffers:
@@ -56,6 +60,8 @@ MonoBehaviour:
   - booster: 1
     amount: 5
     price: 100
+  guideHand: {fileID: 21300000, guid: ecb0d9acb52714d4982790040a0e2700, type: 3}
+  guideHandHeight: 1.6
   comboSeconds: 1.2
   maxCombo: 10
   introSeconds: 0.35
