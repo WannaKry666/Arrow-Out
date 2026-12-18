@@ -2,7 +2,7 @@
 
 Game giải đố "chạm để thoát", dựng lại cơ chế chính của **Maze Out! – Tap Puzzle**. Bảng kín các mũi tên gấp khúc, nhấn một mũi tên thì nó trườn ra theo hướng đầu nếu đường trống. Gỡ hết mũi tên trước khi hết giờ là thắng. Nhấn mũi tên bị chặn thì mất 1 trong 3 tim, hết tim hoặc hết giờ là thua.
 
-- **Chơi:** _(link web hoặc APK, điền sau khi build)_
+- **Chơi:** https://wannakry666.github.io/Arrow-Out/ (bản web, chạy trên trình duyệt máy tính và điện thoại)
 - **Engine:** Unity 6 (6000.3.16f1), C#
 - **Công cụ AI:** Claude Code (code, màn chơi, tài liệu), Meshy (tạo icon và nền màn chơi)
 - **Nhật ký dùng AI:** [Docs/AI-LOG.md](Docs/AI-LOG.md)
