@@ -22,11 +22,11 @@ namespace ArrowOut.Game
         [SerializeField] ShopRow rowPrefab;
         [Tooltip("Biểu tượng Gợi ý")]
         [SerializeField] Sprite hintIcon;
-        [Tooltip("Biểu tượng Dừng giờ")]
+        [Tooltip("Biểu tượng Ngưng đọng")]
         [SerializeField] Sprite freezeIcon;
         [Tooltip("Màu nền biểu tượng Gợi ý")]
         [SerializeField] Color hintColor;
-        [Tooltip("Màu nền biểu tượng Dừng giờ")]
+        [Tooltip("Màu nền biểu tượng Ngưng đọng")]
         [SerializeField] Color freezeColor;
         [Tooltip("Màu nút mua khi đủ vàng")]
         [SerializeField] ToyColor buyColor;

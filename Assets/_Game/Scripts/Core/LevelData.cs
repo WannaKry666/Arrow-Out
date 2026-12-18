@@ -10,7 +10,6 @@ namespace ArrowOut.Core
         /// <summary>Value of <see cref="gold"/> when the file does not set it.</summary>
         public const int NoGold = -1;
 
-        public string name = "";
         public int width;
         public int height;
         public float timeLimit;

@@ -25,8 +25,7 @@ namespace ArrowOut.Tests
         public void RoundTrip_KeepsEveryField()
         {
             LevelData d = Make.Level(5, 4, Make.Arrow("a1", 1, 1, "RRU"), Make.Arrow("a2", 0, 3, "D"));
-            d.name = "Có \"ngoặc\" và \\ gạch";
-            d.tip = "Dòng 1\nDòng 2";
+            d.tip = "Có \"ngoặc\" và \\ gạch\nDòng 2";
             d.guide = true;
             d.timeLimit = 72.5f;
             d.gold = 35;
@@ -34,7 +33,7 @@ namespace ArrowOut.Tests
 
             LevelData back = LevelRepository.Parse("x", LevelWriter.ToJson(d)).Data;
 
-            Assert.That((back.name, back.tip, back.guide), Is.EqualTo((d.name, d.tip, true)));
+            Assert.That((back.tip, back.guide), Is.EqualTo((d.tip, true)));
             Assert.That((back.width, back.height, back.timeLimit, back.hearts, back.gold),
                 Is.EqualTo((5, 4, 72.5f, d.hearts, 35)));
             Assert.That(back.arrows.Select(a => (a.id, a.x, a.y, a.path, a.color)),

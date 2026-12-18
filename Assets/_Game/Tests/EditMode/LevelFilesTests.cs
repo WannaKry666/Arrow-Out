@@ -59,14 +59,13 @@ namespace ArrowOut.Tests
         [Test]
         public void Json_ReadsEveryField()
         {
-            // "hints" is left over from when levels set the boosters; old files must still read, the field is ignored.
+            // "hints" and "name" are left over from older files (boosters per level, level names); they must still read, the fields are ignored.
             const string json = @"{ ""name"": ""Ví dụ"", ""width"": 5, ""height"": 5, ""timeLimit"": 60, ""hints"": 2, ""tip"": ""Nhắc"", ""guide"": true,
                 ""arrows"": [ { ""id"": ""a1"", ""x"": 1, ""y"": 1, ""path"": ""RRU"", ""color"": ""blue"" },
                               { ""id"": ""a2"", ""x"": 4, ""y"": 3, ""path"": ""LLL"", ""color"": ""red"" },
                               { ""id"": ""a3"", ""x"": 0, ""y"": 0, ""path"": ""R"", ""color"": ""green"" } ] }";
             LevelData d = LevelRepository.Parse("vd", json).Data;
 
-            Assert.That(d.name, Is.EqualTo("Ví dụ"));
             Assert.That((d.width, d.height, d.timeLimit), Is.EqualTo((5, 5, 60f)));
             Assert.That(d.hearts, Is.EqualTo(3), "hearts defaults to 3 when missing");
             Assert.That(d.gold, Is.EqualTo(LevelData.NoGold), "no gold field: GameConfig gives the default");

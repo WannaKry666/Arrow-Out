@@ -145,7 +145,7 @@ namespace ArrowOut.Game
         }
 #endif
 
-        void StartTestLevel() => StartLevel(testLevel, GameText.Get(GameText.LevelPlayTest, testLevel.name));
+        void StartTestLevel() => StartLevel(testLevel, GameText.Get(GameText.LevelPlayTest));
 
         void Replay()
         {

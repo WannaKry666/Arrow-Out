@@ -69,16 +69,16 @@ MonoBehaviour:
     m_Font: {fileID: 12800000, guid: 05a9309f4a8389c49b4057a50b96761c, type: 3}
     m_FontSize: 54
     m_FontStyle: 0
-    m_BestFit: 0
+    m_BestFit: 1
     m_MinSize: 10
-    m_MaxSize: 64
+    m_MaxSize: 54
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
-    m_HorizontalOverflow: 1
-    m_VerticalOverflow: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "D\u1EEBng gi\u1EDD"
+  m_Text: "Ng\u01B0ng \u0111\u1ECDng"
 --- !u!1 &327574143202684518
 GameObject:
   m_ObjectHideFlags: 0

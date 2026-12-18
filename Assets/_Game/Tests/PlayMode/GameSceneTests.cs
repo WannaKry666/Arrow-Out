@@ -489,8 +489,12 @@ namespace ArrowOut.Tests
             Assert.That(button.interactable, Is.True);
             Assert.That(label.text, Is.EqualTo(GameText.Get(GameText.FreezeLabel)));
             var icon = (RectTransform)button.transform.Find("Face/Icon");
-            Assert.That(label.rectTransform.anchoredPosition.x - label.preferredWidth / 2,
-                Is.GreaterThan(icon.anchoredPosition.x + icon.rect.width / 2), "label overlaps the icon");
+            // Measure the text as drawn: the label uses Best Fit, so it may be smaller than preferredWidth.
+            Canvas.ForceUpdateCanvases();
+            IList<UIVertex> verts = label.cachedTextGenerator.verts;
+            Assert.That(verts.Count, Is.GreaterThan(0), "label has not been drawn");
+            float textLeft = label.rectTransform.localPosition.x + verts.Min(v => v.position.x) / label.pixelsPerUnit;
+            Assert.That(textLeft, Is.GreaterThan(icon.localPosition.x + icon.rect.xMax), "label overlaps the icon");
             Sfx.LastPlayed = null;
             button.onClick.Invoke();
             float before = game.Session.TimeLeft;

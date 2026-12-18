@@ -14,7 +14,6 @@ namespace ArrowOut.Data
         {
             var sb = new StringBuilder();
             sb.Append("{\n");
-            sb.Append("  \"name\": ").Append(Str(d.name)).Append(",\n");
             sb.Append("  \"width\": ").Append(d.width).Append(", \"height\": ").Append(d.height).Append(",\n");
             sb.Append("  \"timeLimit\": ").Append(Num(d.timeLimit))
               .Append(", \"hearts\": ").Append(d.hearts);

@@ -15,7 +15,7 @@ namespace ArrowOut.Editor
         {
             GameConfig config = GameConfig.Current;
             Boosters.Reset(config.startHints, config.startFreezes);
-            Debug.Log($"Đã nạp lại booster: {config.startHints} Gợi ý, {config.startFreezes} Dừng giờ.");
+            Debug.Log($"Đã nạp lại booster: {config.startHints} Gợi ý, {config.startFreezes} Ngưng đọng.");
         }
 
         [MenuItem("Arrow Out/Add 100 Gold")]

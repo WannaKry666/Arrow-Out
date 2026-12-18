@@ -151,7 +151,6 @@ namespace ArrowOut.Editor
             EditorGUIUtility.labelWidth = 90;
 
             EditorGUI.BeginChangeCheck();
-            string name = EditorGUILayout.TextField(new GUIContent("Name", "Tên màn, hiện trong game cạnh số màn"), level.name);
             int w = EditorGUILayout.DelayedIntField(new GUIContent("Width", "Số cột của bảng"), level.width);
             int h = EditorGUILayout.DelayedIntField(new GUIContent("Height", "Số hàng của bảng"), level.height);
             ShapeRow();
@@ -179,7 +178,6 @@ namespace ArrowOut.Editor
             }
 
             Undo.RecordObject(this, "Edit level settings");
-            level.name = name;
             LevelEditing.Resize(level, w, h);
             level.timeLimit = time;
             level.hearts = hearts;

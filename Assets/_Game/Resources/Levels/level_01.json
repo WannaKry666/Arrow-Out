@@ -1,5 +1,4 @@
 {
-  "name": "Khởi động",
   "width": 5, "height": 5,
   "timeLimit": 45, "hearts": 3, "gold": 10,
   "tip": "Nhấn mũi tên có đường ra trống",

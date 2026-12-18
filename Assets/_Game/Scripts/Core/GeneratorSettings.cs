@@ -32,7 +32,6 @@ namespace ArrowOut.Core
         public float timeLimitSeconds = 10; // safety limit; if it is hit the result is no longer reproducible
 
         // Level values written to the file
-        public string name = "Màn mới";
         public float secondsPerArrow = 7.5f;
         public int hearts = 3;
 
@@ -140,7 +139,6 @@ namespace ArrowOut.Core
                 fill = (float)lengths.Sum() / BoardShape.Of(level).Count,
                 longShare = Floor5(look.LongShare),
                 wrap = Floor5(look.WrapShare),
-                name = level.name,
                 secondsPerArrow = level.timeLimit / r.ArrowCount,
                 hearts = level.hearts,
             };

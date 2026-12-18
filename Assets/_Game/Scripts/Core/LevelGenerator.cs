@@ -622,7 +622,7 @@ namespace ArrowOut.Core
         {
             var level = new LevelData
             {
-                name = s.name, width = s.width, height = s.height, mask = shape.ToMask(),
+                width = s.width, height = s.height, mask = shape.ToMask(),
                 hearts = s.hearts,
                 arrows = Array.Empty<ArrowData>(),
             };

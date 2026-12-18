@@ -2,7 +2,7 @@
 # {0}, {1} are filled in by code. Keys are listed in Scripts/Game/GameText.cs.
 
 level.title = Màn {0}
-level.playTest = Chơi thử: {0}
+level.playTest = Chơi thử
 
 win.perfect = Hoàn hảo!
 win.great = Tuyệt vời!
@@ -28,11 +28,11 @@ button.resume = Chơi tiếp
 button.menu = Menu
 button.exit = Thoát
 
-freeze.label = Dừng giờ
+freeze.label = Ngưng đọng
 freeze.countdown = {0} giây
 
 booster.hint = Gợi ý
-booster.freeze = Dừng giờ
+booster.freeze = Ngưng đọng
 
 shop.title = Cửa hàng
 shop.item = {0} x{1}

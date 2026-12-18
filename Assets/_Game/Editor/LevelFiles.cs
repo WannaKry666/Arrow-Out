@@ -67,7 +67,7 @@ namespace ArrowOut.Editor
 
         public static LevelData NewLevel() => new LevelData
         {
-            name = "Màn mới", width = 6, height = 6, timeLimit = 60, hearts = 3, gold = GameConfig.Current.defaultLevelGold
+            width = 6, height = 6, timeLimit = 60, hearts = 3, gold = GameConfig.Current.defaultLevelGold
         };
 
         static string Normalize(string path) => path.Replace('\\', '/');

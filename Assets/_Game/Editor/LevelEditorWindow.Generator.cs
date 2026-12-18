@@ -106,7 +106,6 @@ namespace ArrowOut.Editor
             showLevelFields = EditorGUILayout.Foldout(showLevelFields, new GUIContent("Level values", "Thông số ghi vào file màn được tạo"), true);
             if (showLevelFields)
             {
-                s.name = EditorGUILayout.TextField(new GUIContent("Level name", "Tên màn ghi vào file"), s.name);
                 s.secondsPerArrow = Field("secondsPerArrow", problems, () => EditorGUILayout.FloatField(new GUIContent("Seconds per arrow", "Thời gian của màn = số giây này nhân số mũi tên"), s.secondsPerArrow));
                 s.hearts = IntField(new GUIContent("Hearts", "Số tim"), "hearts", s.hearts, problems);
             }
@@ -248,7 +247,6 @@ namespace ArrowOut.Editor
             s.candidates = Gen.candidates;
             s.iterations = Gen.iterations;
             s.timeLimitSeconds = Gen.timeLimitSeconds;
-            s.name = Gen.name;
             ApplySettings(s);
         }
 

@@ -5,9 +5,7 @@ Game giải đố "chạm để thoát", dựng lại cơ chế chính của **M
 - **Chơi:** _(link web hoặc APK, điền sau khi build)_
 - **Engine:** Unity 6 (6000.3.16f1), C#
 - **Công cụ AI:** Claude Code (code, màn chơi, tài liệu), Meshy (tạo icon và nền màn chơi)
-- **Nhật ký dùng AI:** [Docs/AI-LOG.md](Docs/AI-LOG.md), bảng tóm tắt ở đầu file
-
-> Ghi chú cho người làm bài (xóa trước khi nộp): AI soạn nháp. Câu 1 và câu 4 là ý kiến riêng của bạn, hãy viết lại bằng lời của mình.
+- **Nhật ký dùng AI:** [Docs/AI-LOG.md](Docs/AI-LOG.md)
 
 ## 1. Bạn chọn game nào, và vì sao?
 
@@ -20,7 +18,7 @@ Maze Out!. Luật chỉ có một câu ("đường trống thì mũi tên ra đ�
 - Cơ chế chính: nhấn để mũi tên trườn ra, bị chặn thì nhích tới rồi lùi về. Có 3 tim, đồng hồ, thắng, thua, chơi lại, tạm dừng.
 - 5 màn khó dần, mở khóa lần lượt, lưu tiến độ. Màn 1 có bàn tay chỉ dẫn.
 - Dữ liệu màn tách khỏi code: mỗi màn là một file JSON trong `Assets/_Game/Resources/Levels/`. Thả thêm `level_06.json` là có màn 6, không sửa code; đã thử và kiểm bằng mã băm file `.cs`.
-- Booster Gợi ý và Dừng giờ (10 giây), vàng thưởng ở lần thắng đầu, shop mua booster.
+- Booster Gợi ý và Ngưng đọng (10 giây), vàng thưởng ở lần thắng đầu, shop mua booster.
 - **Điểm cộng:** menu **Arrow Out > Thiết kế màn** trong Unity. Cửa sổ này kiểm tra màn có giải được không, đếm chuỗi chặn dài nhất và số mũi tên đi được ngay, cho sửa tay, có bộ tự sinh màn theo thông số và nút Chơi thử.
 - Test tự động: test EditMode cho luật, dữ liệu và bộ sinh; test PlayMode tự chơi thắng lần lượt 5 màn.
 
@@ -61,8 +59,7 @@ Cho 5-10 người chơi thử bản web hoặc điện thoại, ghi lại màn n
 - Font **Baloo 2** (SemiBold, ExtraBold), giấy phép SIL Open Font License, từ Google Fonts.
 - Nhạc nền và âm `click`, `blocked`, `win`, `lose`: lấy từ dự án cá nhân trước đó (Nut Away). _(ghi rõ nguồn gốc gốc nếu các file này lấy từ nơi khác)_
 - Âm `escape`, `hint`, `tick`, `freeze`, `buy`: tổng hợp bằng script Python.
-- **Tạo bằng Meshy** (meshy.ai, text-to-image, model `nano-banana-2`): AI viết prompt, tự chọn ảnh, rồi xử lý bằng Pillow (cắt, chuyển thang xám để Unity tô màu, thu về 160×160). Gồm các icon `icon_back`, `icon_gear`, `icon_pause`, `icon_shop`, `icon_close`, `icon_music`, `icon_sound`, `heart`, `icon_heart_broken`, `icon_snow`, `icon_coin` nền màn chơi `background.png` và bàn tay hướng dẫn `guide_hand.png` (găng tay trắng, giữ màu thật, pivot ở đầu ngón trỏ). Prompt và cách chọn ghi trong [Docs/AI-LOG.md](Docs/AI-LOG.md).
-- **Vẽ bằng script Python (Pillow):** `icon_clock` (bản Meshy không đọc được kim khi tô màu), `icon_trophy`, `icon_bulb` (chưa tạo lại bằng Meshy), khung nút `card`, `circle`, `shadow_soft`, `logo_arrow`.
+- **Tạo bằng Meshy** (meshy.ai, text-to-image, model `nano-banana-2`): AI viết prompt, tự chọn ảnh, rồi xử lý bằng Pillow (cắt, chuyển thang xám để Unity tô màu, thu về 160×160). Gồm các icon `icon_back`, `icon_gear`, `icon_pause`, `icon_shop`, `icon_close`, `icon_music`, `icon_sound`, `heart`, `icon_heart_broken`, `icon_snow`, `icon_coin` nền màn chơi `background.png` và bàn tay hướng dẫn `guide_hand.png` (găng tay trắng, giữ màu thật, pivot ở đầu ngón trỏ).- **Vẽ bằng script Python (Pillow):** `icon_clock` (bản Meshy không đọc được kim khi tô màu), `icon_trophy`, `icon_bulb` (chưa tạo lại bằng Meshy), khung nút `card`, `circle`, `shadow_soft`, `logo_arrow`.
 - Robot, hũ mũi tên, nút Chơi, nút Cài đặt và nền menu: _(ghi nguồn: công cụ hoặc trang đã dùng)_
 - Không lấy code hay tài nguyên của game gốc.
 

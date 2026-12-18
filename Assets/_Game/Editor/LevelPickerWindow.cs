@@ -19,7 +19,7 @@ namespace ArrowOut.Editor
         struct Entry
         {
             public LevelFile File;
-            public string Title;  // name from the level file, or the read error
+            public string Error;  // read error, empty when the file reads
             public bool Valid;
         }
 
@@ -47,7 +47,7 @@ namespace ArrowOut.Editor
                 entries.Add(new Entry
                 {
                     File = file,
-                    Title = file.Data != null ? file.Data.name : file.ReadError,
+                    Error = file.Data != null ? "" : file.ReadError,
                     Valid = problems.Count == 0,
                 });
             }
@@ -88,7 +88,8 @@ namespace ArrowOut.Editor
                 using (new EditorGUI.DisabledScope(!e.Valid))
                     if (GUILayout.Button("▶", GUILayout.Width(28))) Play(e.File.FileName);
 
-                string label = $"Level {index + 1}  ·  {e.File.FileName}  ·  {e.Title}";
+                string label = $"Level {index + 1}  ·  {e.File.FileName}";
+                if (e.Error != "") label += $"  ·  {e.Error}";
                 if (!e.Valid) label += "  (error, see Console)";
                 EditorGUILayout.LabelField(label);
 

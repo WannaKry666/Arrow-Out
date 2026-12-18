@@ -7,7 +7,7 @@ namespace ArrowOut.Tests
     {
         public static LevelData Level(int width, int height, params ArrowData[] arrows) => new LevelData
         {
-            name = "test", width = width, height = height, timeLimit = 10, hearts = 3, arrows = arrows
+            width = width, height = height, timeLimit = 10, hearts = 3, arrows = arrows
         };
 
         public static ArrowData Arrow(string id, int x, int y, string path) =>

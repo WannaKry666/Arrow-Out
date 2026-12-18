@@ -41,7 +41,7 @@ namespace ArrowOut.Game
         [Header("Boosters")]
         [Tooltip("Số Gợi ý người chơi mới có sẵn. Sau đó booster là kho riêng của người chơi, màn nào cũng dùng được"), Min(0)]
         public int startHints = 3;
-        [Tooltip("Số Dừng giờ người chơi mới có sẵn"), Min(0)] public int startFreezes = 3;
+        [Tooltip("Số Ngưng đọng người chơi mới có sẵn"), Min(0)] public int startFreezes = 3;
         [Tooltip("Gợi ý: độ dài vệt sáng chạy dọc mũi tên, tính bằng ô"), Range(0.2f, 3)] public float hintShineLength = 0.8f;
         [Tooltip("Gợi ý: tốc độ vệt sáng, ô mỗi giây"), Min(0.5f)] public float hintShineSpeed = 4;
         [Tooltip("Gợi ý: nghỉ bao lâu giữa hai lượt vệt sáng, giây"), Min(0)] public float hintShinePause = 0.6f;
