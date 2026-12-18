@@ -25,7 +25,6 @@ Maze Out!. Trong 3 game của đề tài thì Maze Out! là game tôi thích nh�
 **Chưa làm được**
 
 - Chưa có người thật chơi thử đủ nhiều, nên thời gian và độ khó mới là số ước lượng.
-- Chưa thử trên điện thoại thật (cảm giác nhấn, tai thỏ).
 - Một phần hình vẫn vẽ bằng script (đồng hồ, cúp, bóng đèn, khung nút); chưa có hoạt ảnh nhân vật.
 - Giá shop so với vàng thưởng chưa được cân bằng qua chơi thử.
 
