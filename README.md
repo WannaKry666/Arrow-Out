@@ -9,7 +9,7 @@ Game giải đố "chạm để thoát", dựng lại cơ chế chính của **M
 
 ## 1. Bạn chọn game nào, và vì sao?
 
-Maze Out!. Luật chỉ có một câu ("đường trống thì mũi tên ra được"), nên phần lớn 72 giờ được dành cho cảm giác chơi và độ khó, thay vì cho vật lý hay hoạt ảnh phức tạp. Luật này cũng kiểm bằng máy được: mô phỏng gỡ lần lượt là biết màn có giải được không và cần bao nhiêu lượt. Nhờ đó làm được công cụ kiểm tra và tự sinh màn, là phần điểm cộng của đề.
+Maze Out!. Trong 3 game của đề tài thì Maze Out! là game tôi thích nhất.Luật đơn giản ("đường trống thì mũi tên thoát ra được"), nên phần lớn 72 giờ được dành cho cảm giác chơi và độ khó, thay vì cho vật lý hay hoạt ảnh phức tạp. Luật này cũng kiểm bằng máy được: mô phỏng gỡ lần lượt là biết màn có giải được không và cần bao nhiêu lượt. Nhờ đó làm được công cụ kiểm tra và tự sinh màn, là phần điểm cộng của đề. 
 
 ## 2. Bạn làm được gì, chưa làm được gì?
 
@@ -33,11 +33,11 @@ Maze Out!. Luật chỉ có một câu ("đường trống thì mũi tên ra đ�
 
 | Màn | Bảng | Mũi tên | Đi được ngay | Chuỗi chặn dài nhất | Giờ | Giây / mũi tên |
 |---|---|---|---|---|---|---|
-| 1 Khởi động | 5×5 | 5 | 2 | 3 | 45s | 9,0 |
-| 2 Khúc cua | 6×6 | 6 | 2 | 4 | 55s | 9,2 |
-| 3 Đan xen | 10×9 | 12 | 3 | 7 | 120s | 10,0 |
-| 4 Nối đuôi | 9×14 | 16 | 3 | 10 | 150s | 9,4 |
-| 5 Tổng lực | 12×16 | 23 | 4 | 13 | 180s | 7,8 |
+| 1   | 5×5 | 5 | 2 | 3 | 45s | 9,0 |
+| 2  | 6×6 | 6 | 2 | 4 | 55s | 9,2 |
+| 3  | 10×9 | 12 | 3 | 7 | 120s | 10,0 |
+| 4  | 9×14 | 16 | 3 | 10 | 150s | 9,4 |
+| 5  | 12×16 | 23 | 4 | 13 | 180s | 7,8 |
 
 "Chuỗi chặn" là số lượt gỡ nối tiếp tối thiểu để mở được mũi tên bị chặn sâu nhất. Màn 1 chỉ cần nhìn 3 bước. Ở màn 5, lúc đầu chỉ 4/23 mũi tên đi được (17%), và phải gỡ 13 lượt nối nhau. Người chơi phải lần ngược "cái này chặn cái kia" thay vì nhấn thử, vì nhấn sai mất tim.
 
